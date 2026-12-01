@@ -1,11 +1,17 @@
 # HANDOFF
 
-Diperbarui 27 Nov 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #28 (audit host 27 Nov) di-merge host 27 Nov** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
+Diperbarui 1 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #28 (audit host 27 Nov) di-merge host 27 Nov** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
 Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md`. Keputusan desain: `docs/design/decisions.md`.
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
-### Permintaan host 1 Des: beban Lereng Lawu, loading maket, dan "ngebatik" patah-patah — SEDANG DIKERJAKAN
+### MULAI DI SINI (sesudah PR #29 dibuka, 1 Des)
+
+1. **Selesai:** butir 5–8 permintaan host 1 Des (13.1 Lawu, 13.2 maket, 13.3 ngebatik, 13.4 suara Clawd ElevenLabs) di PR #29 (https://github.com/jize-666/itinerary/pull/29), Squash and merge, tanpa konflik dengan `main`. Rincian dan checklist di bagian di bawah.
+2. **Hasil tes / kendala:** lint, typecheck, unit 784/784, content:check, build; CI PR #29 hijau. Sepuluh pratinjau dikirim (contoh suara, Clawd bersuara EN/ID desktop+HP, maket desktop+HP, ngebatik desktop+HP, Lawu desktop+HP); yang belum di Drive 949,3 MB. Belum diuji di iPhone/tablet asli. Container dua kali restart dan sekali agen terhenti batas pemakaian; semua pekerjaan dilanjutkan dari yang tertinggal.
+3. **Langkah berikutnya:** host meninjau PR #29, video, dan suara; kalimat suara yang janggal dibuat ulang satu per satu (`scripts/audio/clawd-script.json` + `scripts/audio/clawd-voice.ts`). Sisa Jize Zone (butir 3 host) menyusul. Daftar tugas di `CLAUDE.md` habis lagi: tanya host sebelum lanjut. Ledger hampir 1 GB: unggahan berikutnya kemungkinan perlu token Google.
+
+### Permintaan host 1 Des: beban Lereng Lawu, loading maket, "ngebatik" patah-patah, dan suara Clawd ElevenLabs — SELESAI 1 DES, PR #29 MENUNGGU HOST
 
 **Kata host, kata demi kata** (menjawab daftar sisa pekerjaan): "1-2 anggap udah selesai. 3. nyusul 4. selesai, biar begitu 5.lereng lawu dan dunia lawu, kerjakan 6.lanjut ke fase loading diorama, masih terlalu lama 7. optimalkan "ngebatik" gw nyoba ngebatik/nggambar kemarin masih aga patah patah".
 
@@ -26,14 +32,14 @@ Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
 2. QA dan tes: transkripsi Whisper lokal semua klip (galat kata rata-rata ±10%, tidak ada tag yang terucap). Dua klip EN dibuat ulang sekali: `intro.3` (terdengar "Flick me") dan `clawd.soga` (terdengar "Soak up brown"; kini dieja "So-gah"). Kredit ±2.100 untuk 44 klip EN lanjutan + 2 ulang; klip ID dan 19 EN pertama sebelum restart. Belum didengar telinga: EN `ticketBack.0` ("Matur nuwun"), `clawd.blow` ("Batik"), `tip.kayon.0`; ID `tap.2` ("geli"), `calm.0`, `ticketFront.0`, `tip.pass.0`; "Clawd" terdengar "Cloud/Claude". Lint, typecheck, content:check, build, unit 784/784, e2e suara 26 lulus/4 dilewati, tes Clawd 16 lulus.
 3. Berikutnya: host mendengar contoh dan video; kalimat yang janggal dibuat ulang satu per satu.
 
-**Checklist 1 Des** (diperbarui 05.05 UTC; container dua kali restart, pekerjaan dilanjutkan dari yang tertinggal):
+**Checklist 1 Des** (diperbarui 06.55 UTC; container dua kali restart, pekerjaan dilanjutkan dari yang tertinggal):
 - [x] 13.1 Lereng Lawu
   - [x] relief terkemas tanpa kehilangan (1,0 MB → 269 KB, SHA-256 lama diuji)
   - [x] dunia dibangun di worker, dimulai begitu tautan Hari 2 dibuka
   - [x] tekstur gunungan menunggu dunia bab di tautan langsung
   - [x] diukur di 4G tiruan; unit + e2e `lawu` (1 flaky beban CPU, lulus saat diulang sendiri)
   - [x] HANDOFF, `decisions.md`, commit, push
-  - [ ] video pratinjau desktop + HP (antrean rekaman berjalan)
+  - [x] video pratinjau desktop + HP (`lawu-desktop.mp4`, `lawu-hp.mp4`, 33 dtk, High, suara angin dan air) dikirim dan dicatat di ledger
 - [x] 13.2 Loading maket
   - [x] renderer, adegan, shader dipanaskan selama tirai menutup, lalu diadopsi
   - [x] diukur (tirai terbuka penuh 3,25–3,42 → 2,5 dtk); e2e `diorama` + `diorama-links` 38/38
@@ -43,7 +49,7 @@ Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
   - [x] pewarnaan ulang sia-sia dibuang, scissor sesudah dicelup, satu lintasan malam, titik sentuh tanpa raycast
   - [x] diukur (frame median saat menggores 466 → 100 ms); e2e `canting` + `canting-links` 18 lulus
   - [x] HANDOFF, `decisions.md`, commit, push
-  - [ ] video pratinjau desktop + HP (antrean rekaman berjalan)
+  - [x] video pratinjau desktop + HP (`ngebatik-desktop.mp4` 99 dtk, `ngebatik-hp.mp4` 75 dtk, ID, suara membatik) dikirim dan dicatat di ledger
 - [x] 13.4 Suara Clawd ElevenLabs
   - [x] naskah bertag ekspresi 63 kalimat × ID/EN (`scripts/audio/clawd-script.json`)
   - [x] contoh dengar dikirim ke host dan dicatat di ledger
@@ -51,11 +57,11 @@ Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
   - [x] pemutar klip terpasang di film 3D, 2,5D, `/canting/` (biip cadangan); lint, typecheck, content:check, build, unit 784/784, e2e `sound` + `batik-sound` 26 lulus/4 dilewati, tes Clawd di `film` + `stage` 16 lulus
   - [x] HANDOFF, `decisions.md`, commit (`591bfee`), push
   - [x] video pratinjau Clawd bersuara desktop + HP, EN (Ayla) dan ID (Damayanti, perekam kini punya `FILM_LANG=id`), dikirim dan dicatat di ledger
-- [ ] Penutupan
+- [x] Penutupan
   - [x] tes lengkap: lint, typecheck, unit 784/784, content:check, build di head; CI PR #29 (`check`, e2e 1/2, 2/2) hijau di `cec4a9d`
-  - [ ] semua video dikirim ke host dan dicatat di ledger (cek batas 1 GB)
+  - [x] semua video dikirim ke host dan dicatat di ledger: yang belum di Drive 949,3 MB, di bawah 1 GB (belum perlu token Google)
   - [x] PR #29 dibuka (https://github.com/jize-666/itinerary/pull/29), tanpa konflik dengan `main`
-  - [ ] centang `CLAUDE.md` dan HANDOFF akhir
+  - [x] centang `CLAUDE.md` dan HANDOFF akhir
 
 **Tambahan host di tengah pekerjaan (1 Des), kata demi kata:** "sama satu lagi, aku udah berlangganan di elevenlabs, kamu bisa ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)".
 
