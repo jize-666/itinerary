@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- skrip dev CommonJS mandiri (bukan kode aplikasi); dijalankan langsung dengan node */
 // Perekam pratinjau film dalam gerak lambat (HD, mulus walau server tanpa GPU).
 // Pemakaian: pnpm build && pnpm preview (port 4173), lalu
-//   node scripts/preview/record-film.cjs <data-trip.json> <keluaran.mp4> [desktop|iphone|hp916] [K=0.25] [film|gallery|stage|prolog|gong|kayon|kamera|datar|gerbang|judul|kitar|clawd|dimensi|diorama|lawu|canting|batik|maket|tiket]
+//   node scripts/preview/record-film.cjs <data-trip.json> <keluaran.mp4> [desktop|iphone|hp916] [K=0.25] [film|gallery|stage|prolog|gong|kayon|kamera|datar|gerbang|judul|kitar|clawd|dimensi|diorama|lawu|canting|batik|maket|tiket|kantuk|gongjudul]
+// kantuk = Clawd mengantuk, tidur, dibangunkan dua kali, lalu gong judul dipukul berulang (temuan host 1 Des; pakai BEEP=
+//   dan STAGE=static). gongjudul = gong 3D judul hari dipukul berulang lalu gong penutup dua kali (STAGE=high).
 // tiket = tiket bertali (Tugas 12b; STAGE=static: tiket 2,5D berpegas, tanpa penutup): epilog → kartu kepulangan → slide tiket (tiket turun dari atap mengikuti gulir),
 //   lalu credits: gunungan penutup tertancap dan tiket tamu tergantung di sampingnya,
 //   kartu diseret lalu dilepas (berayun), disentil (berputar di tali), diketuk (dibalik ke belakang) dan diketuk lagi,
@@ -213,7 +215,7 @@ const fs = require('fs');
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: Math.round(width * dpr), maxHeight: Math.round(height * dpr), everyNthFrame: 1 });
   if (dio || cant) await ctx.addInitScript((l) => { try { localStorage.setItem('lakon.lang', l); localStorage.removeItem('lakon.canting.v1'); } catch {} }, process.env.DIO_LANG || 'en');
   const query = [STAGE ? `stage=${STAGE}` : '', process.env.QUERY || ''].filter(Boolean).join('&');
-  const hash = ['gallery', 'judul', 'kitar', 'dimensi', 'maket'].includes(tour) ? '#day-1' : tour === 'kamera' ? '#day-2' : tour === 'batik' ? '#day-3' : tour === 'tiket' ? '#epilogue' : '';
+  const hash = ['gallery', 'judul', 'kitar', 'dimensi', 'maket', 'kantuk', 'gongjudul'].includes(tour) ? '#day-1' : tour === 'kamera' ? '#day-2' : tour === 'batik' ? '#day-3' : tour === 'tiket' ? '#epilogue' : '';
   const dioQuery = ['tur=1', `q=${process.env.DIO_Q || 'high'}`, process.env.QUERY || ''].filter(Boolean).join('&');
   const cantQuery = [`q=${process.env.CANT_Q || 'high'}`, process.env.QUERY || ''].filter(Boolean).join('&');
   const filmUrl = dio ? `/diorama/?${dioQuery}` : cant ? `/canting/?${cantQuery}` : `/film/${query ? `?${query}` : ''}${hash}`;
@@ -375,6 +377,37 @@ const fs = require('fs');
     rolling = true;
     // tur selesai = data-tour="done"; batas aman 70 dtk virtual (waktu nyata = 70 / K)
     await p.waitForSelector('.dio-root[data-tour="done"]', { timeout: 70000 / K }).catch(() => console.error('tur belum selesai di batas 70 dtk virtual'));
+    await w(1500);
+    return finish();
+  }
+
+  if (tour === 'kantuk') {
+    // Temuan host 1 Des: Clawd mengantuk sesudah diam 4,5 dtk (mata berat, terkantuk-kantuk, menguap; tanpa "z"),
+    // tidur sesudah 20 dtk ("Hoaam... aku istirahat"), dibangunkan dari tidur ("Hoaam... sudah pagi, ya?"), lalu
+    // dibangunkan lagi dari kantuk ("Eh! Aku nggak tidur kok!"), lalu gong judul hari dipukul berulang (klik/ketuk).
+    const clawd = p.locator('.clawd-hit, .clawd-flat').first();
+    await w(27000); // perkenalan dan petunjuk gong selesai
+    await w(22000); // diam: mengantuk (±4,5 dtk), lalu tidur (±20 dtk)
+    await tap(clawd, 4500); // bangun dari tidur
+    await w(7000); // diam lagi: mengantuk
+    await tap(clawd, 4500); // bangun dari kantuk
+    const gong = p.locator('.fl-layer[data-pos="cur"] .fs-hit');
+    for (let i = 0; i < 3; i++) await tap(gong, 2400);
+    await w(2500);
+    return finish();
+  }
+
+  if (tour === 'gongjudul') {
+    // Temuan host 1 Des: gong 3D di judul hari dipukul berulang dengan klik/ketuk (tanpa pindah slide),
+    // lalu gong penutup hari dipukul dua kali. Pakai STAGE=high (K kecil, mis. 0,02).
+    await w(2500);
+    const gong = p.locator('.fl-layer[data-pos="cur"] .fs-hit');
+    for (let i = 0; i < 3; i++) await tap(gong, 2600);
+    await p.evaluate(() => { location.hash = '#day-2'; });
+    await w(2500);
+    await key('ArrowUp', 5000);
+    const strike = p.locator('.fl-layer[data-pos="cur"] .fs-strike');
+    for (let i = 0; i < 2; i++) await tap(strike, 2600);
     await w(1500);
     return finish();
   }
