@@ -46,6 +46,11 @@ Tafsir Claude (butir 8):
 2. Hasil ukur (renderer perangkat lunak, desktop 1280×800, satu goresan panjang 120 langkah): frame median saat menggores 466/433 ms → 100/100 ms (sama dengan diam); goresan yang sama selesai 75–79 dtk (dulu 246–252 dtk). E2E `canting` + `canting-links` 18 lulus, 8 dilewati sesuai proyek. Belum diuji di iPhone asli.
 3. Berikutnya: video pratinjau ngebatik di penutupan.
 
+**13.2 Loading maket — SELESAI 1 Des** (Sonnet mengerjakan; container sempat restart di tengah, agen kedua melanjutkan kode yang tertinggal; Opus meninjau):
+1. Selesai: 0,8 dtk tirai menutup kini dipakai memanaskan maket (`diorama/warm.ts`, dipicu `Curtain.tsx` saat rute berat): renderer WebGL dengan parameter dan setelan yang sama (ACES, sRGB, bayangan PCF, rasio piksel tier), `makeArtwork()`, `compileAsync`, dan satu render kecil untuk program kedalaman dan peta bayangan. `Viewer` mengadopsinya lewat factory `gl` R3F (kanvas R3F diganti kanvas renderer hangat), controller memakai adegan jadi. Sekali pakai; tak diambil 15 dtk dibuang; gagal apa pun = jalur lama. Muat langsung `/diorama/` tidak berubah.
+2. Hasil ukur (renderer perangkat lunak, HP 390×844, film 2,5D → kartu Pasar Gede → maket, 2 run): tirai mulai membuka 2349–2520 → 1585–1636 ms, terbuka penuh 3248–3419 → 2485–2535 ms (±0,75 dtk lebih cepat); fase tertahan (tirai tertutup, kilau emas) dari ±1,5–1,7 dtk ke ±0,75 dtk. Jumlah program shader saat diadopsi = sesudah bingkai pertama (tanpa kompilasi ulang). Tes: lint, typecheck, unit 768/768, build; e2e `diorama` + `diorama-links` 38/38 (dua tes baru). Belum diuji di iPhone asli; pemanasan menambah kerja selama tirai menutup (animasinya CSS transform, tidak ikut patah di Chromium).
+3. Berikutnya: 13.4 suara (agen berjalan), lalu pratinjau dan PR.
+
 - **Tambahan host, kata demi kata:** "tambahan: kasih ekspresi suara nya juga contoh; jangan sentuh aku [angry]". Tafsir: tiap kalimat diberi tag ekspresi suara ElevenLabs (audio tag seperti `[angry]`, `[laughs]`, `[whispers]`, `[sighs]`, `[excited]`) sesuai emosi dan isi kalimatnya, supaya nadanya sungguh berubah, bukan hanya teks. Tag hanya dipakai saat membuat klip; teks di gelembung tetap tanpa tag.
 
 ### Permintaan host 27 Nov (di luar urutan): paket maskot Clawd dalam zip — SELESAI 27 NOV, ZIP DIKIRIM

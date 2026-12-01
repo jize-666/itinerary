@@ -187,7 +187,7 @@ Aturan tambahan dari host (12 Nov, sesudah Tugas 5):
 
 - [ ] **13. Beban dan kehalusan (permintaan host 1 Des: "5.lereng lawu dan dunia lawu, kerjakan 6.lanjut ke fase loading diorama, masih terlalu lama 7. optimalkan "ngebatik" gw nyoba ngebatik/nggambar kemarin masih aga patah patah").** Sisa uji perangkat dan pertanyaan desain lama dianggap selesai oleh host; Jize Zone menyusul. Rincian: `HANDOFF.md` bagian 0.
   - [x] **13.1 Lereng Lawu:** ✅ 1 Des 2026. Relief terkemas 1,0 MB → 269 KB tanpa kehilangan, dunia dibangun di worker yang dimulai begitu tautan Hari 2 dibuka, tekstur gunungan menunggu dunia bab. Sisa: ukur di iPhone asli.
-  - [ ] **13.2 Loading maket** dipersingkat.
+  - [x] **13.2 Loading maket** ✅ 1 Des 2026. Renderer, adegan, dan shader maket dipanaskan selama tirai menutup lalu diadopsi; klik → tirai terbuka penuh 3,25–3,42 → 2,5 dtk di renderer perangkat lunak. Sisa: uji di iPhone asli.
   - [x] **13.3 Ngebatik di `/canting/`** ✅ 1 Des 2026. Lintasan GPU dan raycast yang sia-sia saat menggores dibuang (piksel sama); frame median saat menggores di renderer perangkat lunak 466 → 100 ms. Sisa: uji di iPhone asli.
   - [ ] **13.4 Suara Clawd ElevenLabs** (host 1 Des: "ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)"): semua kalimat ID dengan Damayanti (Eleven v4), EN dengan suara pilihan Claude; biip jadi cadangan.
 

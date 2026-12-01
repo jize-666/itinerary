@@ -856,3 +856,9 @@ Semua perubahan tidak mengubah piksel kain; yang dibuang hanya kerja yang hasiln
 - Dab baru dan pendinginan malam digambar dalam satu lintasan ke target malam (urutan sama), bukan dua.
 - Titik sentuh kain = perpotongan sinar dengan bidang kain (kain datar di ruang lokalnya; lekuk hanya di shader), bukan raycast ke 11.520 segitiga di tiap sampel pointer; kotak kanvas disimpan agar tidak memaksa tata letak tiap sampel.
 - Diukur di renderer perangkat lunak (desktop 1280×800, satu goresan panjang): frame median saat menggores 466 → 100 ms, sama dengan saat diam.
+
+## Maket dipanaskan selama tirai menutup (1 Des 2026), keluhan host: "lanjut ke fase loading diorama, masih terlalu lama"
+
+- Dari film atau Today, tirai butuh 0,8 dtk untuk menutup sebelum rute berganti. Waktu itu dulu menganggur; kini `diorama/warm.ts` (dipicu `Curtain.tsx` untuk rute berat) membuat renderer WebGL dengan parameter dan setelan yang sama dengan kanvas maket (ACES, sRGB, bayangan PCF, rasio piksel tier), membangun `makeArtwork()`, mengompilasi programnya (`compileAsync`), dan menggambar satu bingkai kecil supaya program kedalaman dan peta bayangan ikut siap. Animasi tirai berupa CSS transform, jadi kerja ini tidak membuatnya patah.
+- `Viewer` mengambil hasilnya sekali lewat factory `gl` R3F: kanvas R3F yang masih kosong diganti kanvas renderer hangat (event R3F tersambung ke div pembungkus, input maket ke `gl.domElement`), dan controller memakai adegan jadi serta melewati penggambaran ulang peta bayangan bila ukurannya cocok. Kalau ada yang gagal, maket kembali ke cara lama. Tak diambil 15 dtk: dibuang. Muat langsung `/diorama/` tidak berubah.
+- Diukur di renderer perangkat lunak (HP, film 2,5D → maket): klik sampai tirai terbuka penuh 3,25–3,42 → 2,5 dtk; tirai tertahan ±0,75 dtk (dulu ±1,5–1,7). Kualitas (resolusi, bayangan, antialias) tidak berubah.
