@@ -6,6 +6,7 @@
  * Satuan panjang: tinggi badan. `base` = letak tengah badan di dunia (Y atas) tanpa naik-turun pose; penggerak
  * menambahkan naik-turunnya sendiri supaya jeli ikut merasakan loncatan.
  */
+import { dozeAt } from "./doze";
 import { EXPRESSION_OF, type Expression, expressionFor, FaceTrack, type Mood } from "./face";
 import { Follow, Jelly } from "./jelly";
 import { mixPose, type Motion, type Pose, poseAt } from "./pose";
@@ -38,6 +39,8 @@ export type MotorInput = {
 export type MotorFrame = Readonly<{
   expression: Expression;
   open: number;
+  /** Bukaan mulut 0–1 (menguap saat mulai mengantuk). */
+  mouth: number;
   pose: Pose;
   /** Naik badan total (tinggi badan): pose + loncatan ketukan. */
   lift: number;
@@ -83,7 +86,16 @@ export class Motor {
       if (i.mood === "angry") this.jelly.kick(0, -1.8, 0);
       this.lastMood = i.mood;
     }
-    const face = this.track.update(t, expressionFor(i.mood, i.motion, t - i.motionSince), !i.still);
+    const drowsy = i.mood === "sleepy";
+    const face = this.track.update(t, expressionFor(i.mood, i.motion, t - i.motionSince), !i.still && !drowsy);
+    // mengantuk: kelopak berat turun dan menyentak naik, menguap sekali di awal (`doze.ts`); gerak dikurangi: diam setengah terbuka
+    let open = face.open;
+    let mouth = 0;
+    if (drowsy && !i.still && face.expression === "sleepy") {
+      const d = dozeAt(t - (i.motion === "doze" ? i.motionSince : 0));
+      open = Math.min(open, d.open);
+      mouth = d.mouth;
+    }
 
     // ---- pose: gerakan baru dicampur dari pose sebelumnya selama 0,25 dtk ----
     let pose = STILL_POSE;
@@ -128,6 +140,6 @@ export class Motor {
       this.legJ.step(pose.legs, dt, this.legDrive);
     }
     stretch = Math.max(STRETCH.min, Math.min(STRETCH.max, stretch));
-    return { expression: face.expression, open: face.open, pose, lift, stretch, shearX, shearZ, arms: this.armJ.x, legs: this.legJ.x };
+    return { expression: face.expression, open, mouth, pose, lift, stretch, shearX, shearZ, arms: this.armJ.x, legs: this.legJ.x };
   }
 }

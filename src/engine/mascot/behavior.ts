@@ -16,7 +16,12 @@ export type TicketKind = "grab" | "toss" | "back" | "front";
 
 export type Snapshot = Readonly<{ mood: Mood; motion: Motion; motionSince: number; resting: boolean; traveling: boolean; guiding: boolean }>;
 
-export type BehaviorOptions = { onSpeech?: (line: Line) => void; onRest?: () => void };
+/**
+ * `onSpeech(line, variant)`: `variant` memilih variasi kalimat bila keadaannya menentukan (bangun: 0 = dibangunkan
+ * saat mengantuk "Aku nggak tidur kok", 1 = saat sudah tidur "Hoaam... sudah pagi"); tanpa `variant`, variasi digilir.
+ * `onRest`: jatuh tidur (pamit istirahat).
+ */
+export type BehaviorOptions = { onSpeech?: (line: Line, variant?: number) => void; onRest?: () => void };
 
 /** Ambang perilaku (ms). */
 export const MASCOT = {
@@ -32,9 +37,9 @@ export const MASCOT = {
   spamWindow: 1200,
   angryFor: 6000,
   angryCooldown: 8000,
-  /** Diam: mengantuk sesudah 30 dtk, tidur sesudah 60 dtk. */
-  sleepyAfter: 30000,
-  sleepAfter: 60000,
+  /** Diam: mengantuk sesudah 4,5 dtk (host 1 Des: "4-5 detik diam jadi ngantuk"), tidur sesudah 20 dtk. */
+  sleepyAfter: 4500,
+  sleepAfter: 20000,
   /** Ucapan spontan paling rapat. */
   speechGap: 4000,
   /** Ucapan soal tiket: satu jenis paling rapat sekali per 15 dtk. */
@@ -57,6 +62,8 @@ export class MascotBehavior {
   private lastSpeech = -Infinity;
   private lastTicket: Partial<Record<TicketKind, number>> = {};
   private lastActivity: number;
+  /** Mulai mengantuk (ms): awal siklus kantuk `doze.ts`. */
+  private drowsySince = 0;
   private gesture: Motion | null = null;
   private gestureSince = 0;
   private gestureUntil = 0;
@@ -79,10 +86,10 @@ export class MascotBehavior {
   }
 
   /** Ucapan spontan dijarangkan (`speechGap`) dan diam selama memandu; reaksi (`force`) selalu diucapkan. */
-  private say(line: Line, now: number, force = false) {
+  private say(line: Line, now: number, force = false, variant?: number) {
     if (force || (!this.guiding && now - this.lastSpeech >= MASCOT.speechGap)) {
       this.lastSpeech = now;
-      this.options.onSpeech?.(line);
+      this.options.onSpeech?.(line, variant);
     }
   }
 
@@ -147,9 +154,10 @@ export class MascotBehavior {
   tap(now: number) {
     if (this.hiddenAt === null) this.settle(now);
     const asleep = this.mood === "sleepy" || this.mood === "sleeping";
+    const deep = this.mood === "sleeping";
     this.activity(now);
     if (asleep) {
-      this.say("wake", now, true);
+      this.say("wake", now, true, deep ? 1 : 0);
       return;
     }
     if (this.mood === "angry" || now < this.angerAllowedAt) {
@@ -245,7 +253,10 @@ export class MascotBehavior {
         this.mood = "happy";
         this.moodUntil = now + 1400;
       } else {
-        if (this.mood === "angry") this.say("calm", now, true);
+        if (this.mood === "angry") {
+          this.say("calm", now, true);
+          this.lastActivity = now; // marahnya reda = ada kejadian, hitungan diam mulai lagi
+        }
         this.mood = "neutral";
         this.moodUntil = Infinity;
       }
@@ -260,11 +271,15 @@ export class MascotBehavior {
       if (!this.resting) {
         this.resting = true;
         this.mood = "sleepy";
+        this.drowsySince = now;
         this.moodUntil = Infinity;
         this.clearTaps();
+      }
+      // pamit istirahat diucapkan saat jatuh tidur, bukan saat mulai mengantuk (kantuk tanpa ucapan)
+      if (idle >= MASCOT.sleepAfter && !this.traveling && this.mood !== "sleeping") {
+        this.mood = "sleeping";
         this.options.onRest?.();
       }
-      if (idle >= MASCOT.sleepAfter && !this.traveling) this.mood = "sleeping";
     }
     return this.snapshot(now);
   }
@@ -275,6 +290,7 @@ export class MascotBehavior {
     if (this.traveling) motion = "fly";
     else if (this.mood === "sleeping") motion = "sleep";
     else if (this.gesture && now < this.gestureUntil) [motion, since] = [this.gesture, this.gestureSince];
+    else if (this.mood === "sleepy") [motion, since] = ["doze", this.drowsySince];
     return { mood: this.mood, motion, motionSince: since, resting: this.resting, traveling: this.traveling, guiding: this.guiding };
   }
 }

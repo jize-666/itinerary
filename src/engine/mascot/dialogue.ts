@@ -70,6 +70,9 @@ export type Utterance = { id: string; text: () => string; clip?: () => string };
 /** Lama suara kalimat `u` (ms) bila suara menyala dan klipnya ada, selain itu null. */
 export type VoiceOf = (u: Utterance) => number | null;
 
+/** Kalimat `u` punya klip suara di bahasa sekarang (walau suaranya belum bisa diputar). */
+export type HasClip = (u: Utterance) => boolean;
+
 export type SpeechFrame = Readonly<{
   /** Kunci kalimat yang sedang tampil. */
   id: string;
@@ -87,6 +90,11 @@ export type SpeechFrame = Readonly<{
   since: number;
   /** Klip suaranya masih berbunyi. */
   voicing: boolean;
+  /**
+   * Kalimat ini punya klip di bahasa sekarang. Klip yang tidak bisa diputar (mesin audio belum siap, terlambat) membuat
+   * kalimat diam, bukan dibiipkan: biip hanya untuk kalimat tanpa klip.
+   */
+  clipped: boolean;
 }>;
 
 export class Dialogue {
@@ -99,8 +107,13 @@ export class Dialogue {
   private last: Utterance | null = null;
   private voiceMs: number | null = null;
   private voiceName: string | null = null;
+  /** Saat klip kalimat sekarang mulai berbunyi (ms): awal kalimat, atau saat suara baru menyala bila kalimatnya masih muda. */
+  private voiceAt = 0;
 
-  constructor(private readonly voiceOf: VoiceOf = () => null) {}
+  constructor(
+    private readonly voiceOf: VoiceOf = () => null,
+    private readonly hasClip: HasClip = () => false,
+  ) {}
 
   get active() {
     return this.current !== null;
@@ -143,14 +156,19 @@ export class Dialogue {
       this.startedAt = now;
       this.completedAt = null;
       this.endedAt = null;
-      this.voiceMs = this.voiceOf(u);
-      this.voiceName = this.voiceMs !== null ? (u.clip?.() ?? null) : null;
-      if (this.voiceName === null) this.voiceMs = null;
+      this.voiceAt = now;
+      this.attachVoice(u);
     } else if (this.current) {
       this.last = this.current;
       this.current = null;
       this.endedAt = now;
     }
+  }
+
+  private attachVoice(u: Utterance) {
+    this.voiceMs = this.voiceOf(u);
+    this.voiceName = this.voiceMs !== null ? (u.clip?.() ?? null) : null;
+    if (this.voiceName === null) this.voiceMs = null;
   }
 
   /** Saat kalimat sekarang lengkap diketik (ms, jam pemanggil). */
@@ -168,7 +186,7 @@ export class Dialogue {
   /** Saat kalimat sekarang berganti: sesudah waktu baca, dan bila bersuara, sesudah klipnya selesai. */
   private endAt(text: string): number {
     const read = this.doneAt(text) + holdTime(text);
-    return this.voiceMs !== null ? Math.max(read, this.startedAt + this.voiceMs + VOICE.tail) : read;
+    return this.voiceMs !== null ? Math.max(read, this.voiceAt + this.voiceMs + VOICE.tail) : read;
   }
 
   /** Ketukan: lengkapi kalimat yang sedang diketik, atau lanjut ke kalimat berikutnya. Mengembalikan true bila terpakai. */
@@ -186,16 +204,21 @@ export class Dialogue {
       const end = this.endAt(this.current.text());
       if (now >= end) this.next(end);
     }
+    // suara baru menyala (mesin audio selesai dimuat, speaker diketuk) selagi kalimatnya masih muda: klipnya ikut mulai
+    if (this.current && this.voiceMs === null && now - this.startedAt <= VOICE.young && this.hasClip(this.current)) {
+      this.attachVoice(this.current);
+      if (this.voiceMs !== null) this.voiceAt = now;
+    }
     if (this.current) {
       const text = this.current.text();
       const done = this.doneFor(text, now);
       const shown = done !== null ? text.length : typedLength(text, now - this.startedAt);
-      const voicing = this.voiceMs !== null && now < this.startedAt + this.voiceMs;
-      return { id: this.current.id, text, shown, typing: done === null, more: this.queue.length > 0, fade: 1, voice: this.voiceName, since: this.startedAt, voicing };
+      const voicing = this.voiceMs !== null && now < this.voiceAt + this.voiceMs;
+      return { id: this.current.id, text, shown, typing: done === null, more: this.queue.length > 0, fade: 1, voice: this.voiceName, since: this.startedAt, voicing, clipped: this.hasClip(this.current) };
     }
     if (this.last && this.endedAt !== null && now - this.endedAt < TYPE.fade) {
       const text = this.last.text();
-      return { id: this.last.id, text, shown: text.length, typing: false, more: false, fade: 1 - (now - this.endedAt) / TYPE.fade, voice: null, since: this.endedAt, voicing: false };
+      return { id: this.last.id, text, shown: text.length, typing: false, more: false, fade: 1 - (now - this.endedAt) / TYPE.fade, voice: null, since: this.endedAt, voicing: false, clipped: false };
     }
     return null;
   }

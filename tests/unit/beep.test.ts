@@ -8,6 +8,10 @@ import { TIPS } from "@/engine/mascot/lines";
 import { createSession } from "@/components/mascot/session";
 import { langStore } from "@/engine/i18n/lang";
 
+// Biip hanya untuk kalimat yang tidak punya klip suara (host 1 Des: tidak boleh ada biip untuk kalimat berklip). Tes di sini
+// membayangkan kalimat tanpa klip; kalimat berklip tanpa biip dites di `clawd-doze.test.ts`.
+vi.mock("@/engine/mascot/voice-clips.json", () => ({ default: { en: {}, id: {} } }));
+
 const SEMITONE = 2 ** (1 / 12);
 
 describe("kata dan suasana", () => {

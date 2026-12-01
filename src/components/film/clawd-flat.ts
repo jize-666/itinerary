@@ -128,7 +128,7 @@ export function createFlatGuide({ host, probe, still, touch }: { host: HTMLEleme
     });
     // kedalaman ikut gulir: mendekat selama perpindahan slide
     const size = body * (1 + (calm || !moving ? 0 : 0.6 * scrollDepth(cur.p)));
-    clawd.render({ x: pos.x, y: pos.y, size, pose: m.pose, lift: m.lift, stretch: m.stretch, shearX: m.shearX, shearZ: m.shearZ, arms: m.arms, legs: m.legs, yaw, pitch: 0.1 - ly * PARALLAX.pitch, expression: m.expression, open: m.open });
+    clawd.render({ x: pos.x, y: pos.y, size, pose: m.pose, lift: m.lift, stretch: m.stretch, shearX: m.shearX, shearZ: m.shearZ, arms: m.arms, legs: m.legs, yaw, pitch: 0.1 - ly * PARALLAX.pitch, expression: m.expression, open: m.open, mouth: m.mouth });
 
     // ---- gelembung dan partikel emosi ----
     const headY = pos.y - size * (0.5 + m.lift) - size * 0.22;

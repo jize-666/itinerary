@@ -71,9 +71,6 @@ export function createFlatEmotes(parent: HTMLElement) {
       if (mood === "sleeping") {
         spawn("z", x, y, size, { dx: 0.3, life: 2.4, scale: 0.6 + 0.4 * rand() });
         nextAmbient = t + 1.1;
-      } else if (mood === "sleepy") {
-        spawn("z", x, y, size, { dx: 0.35, life: 1.8, scale: 0.5 });
-        nextAmbient = t + 2.6;
       } else if (mood === "love" || mood === "happy") {
         spawn(mood === "love" ? "heart" : "sparkle", x, y, size, { scale: 0.6 + 0.3 * rand() });
         nextAmbient = t + (mood === "love" ? 0.55 : 0.9);

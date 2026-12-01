@@ -152,9 +152,6 @@ export function createEmotes() {
     if (mood === "sleeping") {
       spawn("z", t, { dx: 0.6 + 0.2 * rand(), size: 0.14 + 0.09 * rand(), life: 2.4 });
       nextAmbient = t + 1.1;
-    } else if (mood === "sleepy") {
-      spawn("z", t, { dx: 0.7, size: 0.12, life: 1.8 });
-      nextAmbient = t + 2.6;
     } else if (mood === "love" || mood === "happy") {
       spawn(mood === "love" ? "heart" : "sparkle", t, { size: 0.14 + 0.07 * rand(), life: 1.6 });
       nextAmbient = t + (mood === "love" ? 0.55 : 0.9);

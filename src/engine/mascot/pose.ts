@@ -10,8 +10,9 @@
  * pantulan sendi ditambahkan di atasnya oleh `jelly.ts`.
  * Murni: tanpa DOM, tanpa three.
  */
+import { DOZE, dozeAt } from "./doze";
 
-export type Motion = "hover" | "greet" | "fly" | "point" | "happy" | "angry" | "sleep" | "wake" | "surprised" | "look" | "talk";
+export type Motion = "hover" | "greet" | "fly" | "point" | "happy" | "angry" | "sleep" | "wake" | "surprised" | "look" | "talk" | "doze";
 
 /** Lama gerakan sekali jalan (detik); yang tidak ada di sini berulang terus. */
 export const MOTION_DUR: Partial<Record<Motion, number>> = { greet: 2.4, point: 2.6, happy: 2, angry: 1.8, wake: 1.4, surprised: 1.3 };
@@ -158,6 +159,23 @@ export function poseAt(motion: Motion, t: number, since: number): Pose {
         armR: [0.55 + 0.3 * Math.sin(u * 26 + Math.PI), 0.5],
         reach: [0.92, 0.92],
         legs: [0.3 * Math.sin(u * 18), -0.3 * Math.sin(u * 18), -0.3 * Math.sin(u * 18), 0.3 * Math.sin(u * 18)],
+      };
+    }
+    case "doze": {
+      // mengantuk: ayunan melambat; menguap (badan memanjang, lengan terangkat), lalu menunduk bersama kelopak yang
+      // turun dan tersentak naik (`doze.ts`)
+      const d = dozeAt(u);
+      const slow = hover(t * 0.5);
+      return {
+        ...slow,
+        bob: slow.bob - 0.035 * Math.max(0, d.nod) + 0.03 * d.yawn,
+        tiltX: slow.tiltX * 0.5 + DOZE.dip * d.nod - 0.08 * d.yawn,
+        tiltZ: slow.tiltZ * 0.6 + 0.05 * d.nod,
+        stretch: slow.stretch + 0.1 * d.yawn - 0.03 * Math.max(0, d.nod),
+        armL: [slow.armL[0] * 0.5 + 0.95 * d.yawn - 0.15 * d.nod, slow.armL[1]],
+        armR: [slow.armR[0] * 0.5 + 0.95 * d.yawn - 0.15 * d.nod, slow.armR[1]],
+        reach: [1 + 0.08 * d.yawn, 1 + 0.08 * d.yawn],
+        legs: [slow.legs[0] * 0.6, slow.legs[1] * 0.6, slow.legs[2] * 0.6, slow.legs[3] * 0.6],
       };
     }
     case "sleep": {

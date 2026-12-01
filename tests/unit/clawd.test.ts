@@ -140,24 +140,26 @@ describe("Clawd: perkenalan dan reaksi", () => {
     expect(SAY.angry.map((x) => x.id)).toContain(angry.speech!.text);
   });
 
-  it("diam lama: mulai mengantuk sambil pamit istirahat; diklik saat tidur: bangun dengan ucapan", () => {
+  it("diam lama: mengantuk tanpa ucapan, jatuh tidur sambil pamit istirahat; diklik saat tidur: bangun dengan ucapan", () => {
     const c = new Clawd(0, "en");
     c.start(0);
     for (let t = 100; c.introducing; t += 80) {
       c.tap(t);
       c.tick(t + 1);
     }
-    const sleepy = c.tick(40000);
+    const sleepy = c.tick(16000);
     expect(sleepy.mood).toBe("sleepy");
-    expect(sleepy.speech!.text).toBe(SAY.rest[0]!.en);
-    expect(c.tick(70000).mood).toBe("sleeping");
-    c.tap(71000);
-    const awake = c.tick(71010);
+    expect(sleepy.speech).toBeNull();
+    const asleep = c.tick(30000);
+    expect(asleep.mood).toBe("sleeping");
+    expect(asleep.speech!.text).toBe(SAY.rest[0]!.en);
+    c.tap(31000);
+    const awake = c.tick(31010);
     expect(awake.mood).toBe("curious");
     expect(SAY.wake.map((x) => x.en)).toContain(awake.speech!.text);
   });
 
-  it("selama berbicara (perkenalan panjang, petunjuk) Clawd tidak mengantuk; diam 30 dtk sesudahnya baru mengantuk", () => {
+  it("selama berbicara (perkenalan panjang, petunjuk) Clawd tidak mengantuk; diam 4,5 dtk sesudahnya baru mengantuk", () => {
     const c = new Clawd(0, "en");
     c.start(0);
     // perkenalan dibiarkan berjalan sendiri, tanpa klik
@@ -165,8 +167,8 @@ describe("Clawd: perkenalan dan reaksi", () => {
     for (; c.dialogue.active; t += 100) expect(c.tick(t).mood).not.toBe("sleepy");
     c.tip("gallery", t);
     for (; c.dialogue.active; t += 100) expect(c.tick(t).mood).not.toBe("sleepy");
-    expect(c.tick(t + 29000).mood).not.toBe("sleepy");
-    expect(c.tick(t + 31000).mood).toBe("sleepy");
+    expect(c.tick(t + 3500).mood).not.toBe("sleepy");
+    expect(c.tick(t + 5500).mood).toBe("sleepy");
   });
 
   it("petunjuk diantrekan sesudah perkenalan, dan bisa dibuang tanpa memotong perkenalan", () => {
