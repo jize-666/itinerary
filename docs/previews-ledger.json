@@ -710,6 +710,30 @@
       "sent": "2026-12-01",
       "drive": null,
       "driveId": null
+    },
+    {
+      "name": "clawd-suara-id-desktop.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/clawd-suara-id-desktop.mp4",
+      "size": 15609819,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
+    },
+    {
+      "name": "clawd-suara-id-hp916.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/clawd-suara-id-hp916.mp4",
+      "size": 16858621,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
+    },
+    {
+      "name": "maket-hangat-desktop.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/maket-hangat-desktop.mp4",
+      "size": 11014068,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
     }
   ]
 }
