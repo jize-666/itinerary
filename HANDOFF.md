@@ -1,9 +1,22 @@
 # HANDOFF
 
-Diperbarui 1 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #28 (audit host 27 Nov) di-merge host 27 Nov** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
+Diperbarui 1 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #29 (permintaan host 1 Des) di-merge host 1 Des** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
 Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md`. Keputusan desain: `docs/design/decisions.md`.
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
+
+### Temuan host sesudah PR #29 di-merge (1 Des, uji di perangkat) — SEDANG DIKERJAKAN
+
+PR #29 di-merge host 1 Des 10.14 UTC (squash `9028c3a`); branch kerja dimulai ulang dari `main` `9028c3a`.
+
+**Kata host, kata demi kata:** "sudah merge, temuan: clawd; 1. suara clawd en/id, yang "aku ga tidur kok" itu ga ada 2. ada beberapa suara biipp yang masih terdengar. 3. fase ngantuk nya kok ga ada? langsung tidur gong, 3D: hanya bisa di pukul sekali".
+
+Tafsir Claude (dikerjakan dengan skill `systematic-debugging`: cari akar masalah dan tes merah dulu, baru perbaikan):
+- [ ] **C1. Klip "Eh! Aku nggak tidur kok!" / "Huh! I wasn't sleeping!" (`wake.0`) tidak terdengar** di EN maupun ID: klipnya ada di repo, jadi kemungkinan kalimat itu tidak pernah diucapkan, diucapkan saat klip tidak boleh diputar, atau nama klipnya tidak cocok.
+- [ ] **C2. Biip masih terdengar di beberapa kalimat**: cari kalimat mana yang jatuh ke biip (klip terlambat lebih dari batas mulai, kunci tanpa klip, atau jalur yang tidak memakai pemutar klip).
+- [ ] **C3. Fase mengantuk hilang, Clawd langsung tidur**: periksa urutan suasana diam (mengantuk → tidur) di otak Clawd.
+- [ ] **G1. Gong 3D hanya bisa dipukul sekali**: pukulan kedua (klik/tap/Enter) tidak berbunyi atau tidak bergerak; cari sebabnya di jalur pukulan gong 3D.
+- [ ] Tes (unit, e2e terdampak), HANDOFF, commit, PR, video pratinjau.
 
 ### Pertanyaan host 1 Des sesudah PR #29 dibuka: "kurang apa? belum gw merge kasih gw planning dulu" — DIJAWAB HOST: MERGE DULU, TES SESUDAHNYA
 
