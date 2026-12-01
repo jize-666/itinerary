@@ -15,7 +15,7 @@ import { prefersReducedMotion } from "@/engine/motion/tokens";
 import type { Film } from "@/engine/slides/build-slides";
 import type { Cursor } from "@/engine/stage/cue";
 import { prefetchKayon } from "@/engine/stage/kayon-files";
-import { type Caps, guessTier, parseTier, type Tier } from "@/engine/stage/tier";
+import { type Caps, guessTier, parseTier, TIER, type Tier } from "@/engine/stage/tier";
 import type { Stage3DProps } from "./stage3d/Stage3D";
 
 /** Keadaan panggung untuk Film: "off" = 2,5D, "live" = kanvas memudar masuk, "on" = kanvas penuh (langit 2,5D tak digambar). */
@@ -93,8 +93,9 @@ export function StageMount({ film, probe, root, calm, pass = null, onPhase, onIn
     if (wanted && probe().from === 0) prefetchKayon(choice.tier !== "lite");
   }, [wanted, choice.tier, film, probe]);
 
-  // On a Day 2 deep link, the local relief and its shader code can travel alongside the shared stage.
-  // The actual world still belongs to the stage lifecycle and its abortable chapter loader.
+  // On a Day 2 deep link, the local relief and its shader code can travel alongside the shared stage, and the world
+  // data is built in a worker meanwhile (`prefetchWorld`), so it does not wait for the stage's first frame. The world
+  // objects still belong to the stage lifecycle and its abortable chapter loader, which picks the prebuilt data up.
   useEffect(() => {
     if (!wanted || film.slides[probe().from]?.theme !== "lawu") return;
     const link = document.createElement("link");
@@ -104,9 +105,10 @@ export function StageMount({ film, probe, root, calm, pass = null, onPhase, onIn
     link.crossOrigin = "anonymous";
     link.href = "/stage/lawu/relief.lwz";
     document.head.append(link);
-    void import("./stage3d/lawu/world").catch(() => {});
+    const tier = choice.tier;
+    if (tier !== "static") void import("./stage3d/lawu/world").then((m) => m.prefetchWorld(TIER[tier])).catch(() => {});
     return () => link.remove();
-  }, [wanted, film, probe]);
+  }, [wanted, film, probe, choice.tier]);
 
   useEffect(() => {
     if (!wanted || Stage) return;

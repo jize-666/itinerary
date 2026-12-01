@@ -40,13 +40,8 @@ type Loader = (shared: Shared, spec: TierSpec, film: Film, signal: AbortSignal, 
 const worlds: Partial<Record<string, Loader>> = {
   // relief.lwz = DEM terkemas tanpa kehilangan (lihat engine/stage/lawu/pack.ts); dunia dibangun di worker
   lawu: async (shared, spec, film, signal, gl, scene) => {
-    const [module, packed] = await Promise.all([
-      import("./lawu/world"),
-      fetch("/stage/lawu/relief.lwz", { signal })
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
-        .catch(() => null),
-    ]);
-    return signal.aborted ? null : module.loadWorld(shared, spec, film, signal, gl, scene, packed);
+    const { loadWorld } = await import("./lawu/world");
+    return signal.aborted ? null : loadWorld(shared, spec, film, signal, gl, scene);
   },
   // Hari 3 (Tugas 11.3): kain mori di gawangan di halaman saudagar Laweyan
   batik: async (shared, spec, film, signal, gl) => {

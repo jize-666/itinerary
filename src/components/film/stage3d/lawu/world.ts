@@ -187,13 +187,33 @@ export function createWorld(shared: Shared, spec: TierSpec, film: Film, data: Sc
   };
 }
 
-/** Bangun data dunia di worker modul; gagal atau tak ada Worker: di thread utama, dengan jeda antar bagian. */
-async function buildData(packed: ArrayBuffer | null, p: Params, signal: AbortSignal): Promise<SceneData | null> {
-  if (typeof Worker === "function") {
-    let worker: Worker | undefined;
+/** Isi `relief.lwz` (DEM terkemas), atau null bila gagal: dunia memakai tanah prosedural. */
+function fetchRelief(signal?: AbortSignal): Promise<ArrayBuffer | null> {
+  return fetch("/stage/lawu/relief.lwz", { signal })
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .catch(() => null);
+}
+
+/**
+ * Bangun data dunia di worker modul; gagal atau tak ada Worker: di thread utama, dengan jeda antar bagian.
+ * Worker dibuat lebih dulu, sebelum relief tiba, supaya ia sudah hidup (chunk-nya terunduh) saat byte-nya datang:
+ * memulai worker butuh thread utama, dan thread utama bisa sedang sibuk menyiapkan bingkai pertama panggung.
+ */
+async function buildData(relief: Promise<ArrayBuffer | null>, p: Params, signal: AbortSignal): Promise<SceneData | null> {
+  let worker: Worker | undefined;
+  try {
+    if (typeof Worker === "function") worker = new Worker(new URL("./build.worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    worker = undefined;
+  }
+  const packed = await relief;
+  if (signal.aborted) {
+    worker?.terminate();
+    return null;
+  }
+  if (worker) {
+    const w = worker;
     try {
-      worker = new Worker(new URL("./build.worker.ts", import.meta.url), { type: "module" });
-      const w = worker;
       const data = await new Promise<SceneData | null>((resolve, reject) => {
         signal.addEventListener("abort", () => resolve(null), { once: true });
         w.onmessage = (e: MessageEvent<{ data?: SceneData }>) => (e.data.data ? resolve(e.data.data) : reject(new Error("build")));
@@ -202,19 +222,36 @@ async function buildData(packed: ArrayBuffer | null, p: Params, signal: AbortSig
         const copy = packed ? packed.slice(0) : null;
         w.postMessage({ packed: copy, params: p }, copy ? [copy] : []);
       });
-      worker.terminate();
+      w.terminate();
       return data;
     } catch {
-      worker?.terminate();
+      w.terminate();
       if (signal.aborted) return null;
     }
   }
   return buildScene(packed, p, yieldNow);
 }
 
+const paramsKey = (p: Params) => `${p.dof}|${p.msaa}|${p.particles}`;
+/** Pembangunan dini untuk tautan langsung ke Hari 2 (lihat `prefetchWorld`); diambil sekali oleh `loadWorld`. */
+let early: { key: string; data: Promise<SceneData | null>; drop: ReturnType<typeof setTimeout> } | null = null;
+
+/**
+ * Tautan langsung ke Hari 2: StageMount memanggil ini begitu tier diketahui, sebelum bundle panggung 3D selesai dan
+ * sebelum bingkai pertamanya. Relief diunduh (memakai preload) dan dunia dibangun di worker selagi panggung bersiap;
+ * `loadWorld` lalu tinggal membungkusnya. Tak diambil dalam 60 dtk (mis. Calm dinyalakan): dilepas.
+ */
+export function prefetchWorld(spec: TierSpec) {
+  if (early) return;
+  const p = paramsOf(spec);
+  const data = buildData(fetchRelief(), p, new AbortController().signal).catch(() => null);
+  early = { key: paramsKey(p), data, drop: setTimeout(() => (early = null), 60_000) };
+}
+
 /**
  * Muat dunia Lawu: bangun datanya di luar thread utama, bungkus jadi objek three, lalu kompilasi program shadernya
- * tanpa memblokir (`compileAsync`) sebelum dunia dipakai. `packed` = isi `relief.lwz`, atau null (tanah prosedural).
+ * tanpa memblokir (`compileAsync`) sebelum dunia dipakai. Memakai pembangunan dini dari `prefetchWorld` bila ada
+ * dan tier-nya sama.
  */
 export async function loadWorld(
   shared: Shared,
@@ -223,9 +260,12 @@ export async function loadWorld(
   signal: AbortSignal,
   gl: WebGLRenderer,
   scene: Scene,
-  packed: ArrayBuffer | null,
 ): Promise<ChapterWorld | null> {
-  const data = await buildData(packed, paramsOf(spec), signal);
+  const p = paramsOf(spec),
+    job = early?.key === paramsKey(p) ? early : null;
+  if (early) clearTimeout(early.drop);
+  early = null;
+  const data = (job && (await job.data)) || (signal.aborted ? null : await buildData(fetchRelief(signal), p, signal));
   if (!data || signal.aborted) return null;
   const built = createWorld(shared, spec, film, data);
   if (signal.aborted) {
