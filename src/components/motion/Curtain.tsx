@@ -3,7 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { type ComponentProps, type MouseEvent, useEffect, useSyncExternalStore } from "react";
 import { curtain, heavyRoute, HOLD_NAV_MS } from "@/engine/motion/curtain";
-import { prefetchDiorama } from "@/components/diorama/prefetch";
+import { prefetchDiorama, warmDioramaFor } from "@/components/diorama/prefetch";
 
 /**
  * Bilah letterbox di atas segalanya. Tidak menangkap klik saat terbuka.
@@ -40,7 +40,11 @@ export function useCurtainNav() {
     const to = new URL(href, window.location.href).pathname;
     if (to !== window.location.pathname) {
       // tahan sebelum menutup: pathname bisa berganti sebelum halaman berat sempat memasang tahanannya sendiri
-      if (heavyRoute(to)) curtain.hold("diorama", HOLD_NAV_MS);
+      if (heavyRoute(to)) {
+        curtain.hold("diorama", HOLD_NAV_MS);
+        // 0,8 dtk tirai menutup dipakai memanaskan maket, bukan dibiarkan menganggur
+        warmDioramaFor(href);
+      }
       await curtain.close();
     }
     router.push(href);

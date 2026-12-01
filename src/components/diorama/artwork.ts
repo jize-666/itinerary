@@ -16,6 +16,7 @@ import { makeStudio } from "./studio";
 
 export type SurfaceMode = "material" | "clay" | "wire";
 
+export type Artwork = ReturnType<typeof makeArtwork>;
 export function makeArtwork() {
   const builder = new Modeler();
   builder.group([0, 0, -3.65], 0, pendhapa);

@@ -8,3 +8,9 @@ export function prefetchDiorama() {
   if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 3000 });
   else setTimeout(go, 1500);
 }
+
+/** Mulai memanaskan maket (renderer, adegan, shader) begitu tautan ke maket diaktifkan; chunk biasanya sudah diunduh. */
+export function warmDioramaFor(href: string) {
+  if (typeof window === "undefined") return;
+  void import("./warm").then((m) => m.warmDiorama(href)).catch(() => {});
+}

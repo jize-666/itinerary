@@ -89,6 +89,41 @@ test.describe("tautan ke maket", () => {
     await expect(page.locator(".curtain")).toHaveAttribute("data-state", "open", { timeout: 5_000 });
   });
 
+  // Penghangatan: renderer, adegan, dan shader dibuat selagi tirai menutup lalu dipakai Viewer.
+  test("film → maket: renderer hasil pemanasan dipakai, tanpa kompilasi baru di bingkai pertama; Kembali tetap jalan", async ({ page }) => {
+    await openFilm(page, "#day-1");
+    await goTo(page, "day-1/mangkunegaran");
+    await page.waitForTimeout(3500); // jendela senggang: chunk maket diunduh lebih dulu
+    await page.locator(".fl-layer[data-pos='cur'] .gal-card[data-cur] a[data-diorama]").click();
+    await expect(page).toHaveURL(/\/diorama\/\?lokasi=pendhapa$/);
+    const canvas = page.locator(".dio-canvas canvas");
+    await expect(canvas).toHaveAttribute("data-warm", "true", { timeout: 15_000 });
+    await expect(page.locator(".dio-root")).toHaveAttribute("data-ready", "true");
+    await expect(page.locator(".curtain")).toHaveAttribute("data-state", "open", { timeout: 10_000 });
+    // program yang sudah ada saat renderer diambil = program sesudah bingkai pertama (tidak ada yang dikompilasi ulang)
+    await expect(canvas).toHaveAttribute("data-programs", /^\d+$/);
+    const d = await canvas.evaluate((el: HTMLElement) => ({ ...el.dataset }));
+    expect(Number(d.warmPrograms)).toBeGreaterThan(0);
+    expect(Number(d.programs)).toBe(Number(d.warmPrograms));
+    // satu kanvas WebGL yang hidup, berlabel, dan menerima input
+    await expect(page.locator(".dio-root canvas")).toHaveCount(1);
+    await expect(canvas).toHaveAttribute("role", "img");
+    await page.locator(".dio-back").click();
+    await expect(page).toHaveURL(/\/film\/#day-1$/);
+    await expect(film(page)).toHaveAttribute("data-slide", "day-1/mangkunegaran");
+    await expect(page.locator(".curtain")).toHaveAttribute("data-state", "open", { timeout: 5_000 });
+  });
+
+  test("muat langsung /diorama/: tanpa pemanasan, kanvas tetap tergambar", async ({ page }) => {
+    await seedSession(page);
+    await page.goto("/diorama/");
+    await expect(page.locator(".dio-root")).toHaveAttribute("data-ready", "true", { timeout: 20_000 });
+    const canvas = page.locator(".dio-canvas canvas");
+    await expect(canvas).toHaveCount(1);
+    await expect(canvas).not.toHaveAttribute("data-warm", /.*/);
+    await expect(canvas).toHaveAttribute("data-programs", /^\d+$/);
+  });
+
   test("maket digulir sampai bawah: Kembali tetap terlihat, tidak tertutup isi, dan isi tidak bertumpuk di bawah sakelar", async ({ page }, info) => {
     // di desktop 1280 × 720 maket muat satu layar; laptop pendek yang menggulir
     if (info.project.name === "desktop") await page.setViewportSize({ width: 1280, height: 520 });
