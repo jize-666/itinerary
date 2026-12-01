@@ -89,7 +89,10 @@ export class WaxCanvas {
   /** Masih ada malam panas sampai saat ini (detik, jam `frame`). */
   private hotUntil = -1;
   private clock = 0;
+  /** Seluruh kain perlu diwarnai ulang (awal, bangun ulang). */
   private dyeDirty = true;
+  /** Kotak texel [x0, y0, x1, y1] (y dari bawah) yang malamnya bertambah sejak pewarnaan terakhir. */
+  private dyeRect: [number, number, number, number] | null = null;
   private lastAmounts: Amounts = { nila: -1, kerok: -1, soga: -1 };
   /** Banyak dab di kain (untuk uji dan pemantau). */
   count = 0;
@@ -214,7 +217,8 @@ export class WaxCanvas {
       this.hotUntil = this.clock + COOL_SECONDS;
       // Tanpa nila dan soga, DYE_FS menulis (0, 0, 0, 1) di mana pun, apa pun malamnya: kain belum dicelup tidak
       // perlu diwarnai ulang tiap kali malam bertambah (satu lintasan penuh 4 MP per frame selama menggores).
-      if (amounts.nila > 0 || amounts.soga > 0) this.dyeDirty = true;
+      // Sesudah dicelup, cukup kotak yang malamnya bertambah: DYE_FS hanya membaca malam di texel-nya sendiri.
+      if (amounts.nila > 0 || amounts.soga > 0) this.grow(fresh);
       changed = true;
     }
     let cool = false;
@@ -241,14 +245,44 @@ export class WaxCanvas {
     if (this.dyeDirty || a.nila !== amounts.nila || a.kerok !== amounts.kerok || a.soga !== amounts.soga) {
       this.lastAmounts = { ...amounts };
       this.dyeDirty = false;
+      this.dyeRect = null;
       const u = this.dyeQuad.material.uniforms;
       u.uNila!.value = amounts.nila;
       u.uKerok!.value = amounts.kerok;
       u.uSoga!.value = amounts.soga;
       this.pass(this.dye, this.dyeQuad);
       changed = true;
+    } else if (this.dyeRect) {
+      const [x0, y0, x1, y1] = this.dyeRect;
+      this.dyeRect = null;
+      this.dye.scissor.set(x0, y0, x1 - x0, y1 - y0);
+      this.dye.scissorTest = true;
+      this.pass(this.dye, this.dyeQuad);
+      this.dye.scissorTest = false;
+      changed = true;
     }
     return changed;
+  }
+
+  /** Perluas kotak pewarnaan ulang dengan dab (x, y, r, lapisan); sama dengan pemetaan `dabVs`, ditambah 2 texel. */
+  private grow(flat: Float32Array) {
+    const W = this.dye.width,
+      H = this.dye.height;
+    let [x0, y0, x1, y1] = this.dyeRect ?? [W, H, 0, 0];
+    for (let i = 0; i + 3 < flat.length; i += 4) {
+      const x = flat[i]! * H,
+        y = (1 - flat[i + 1]!) * H,
+        r = flat[i + 2]! * 1.6 * H + 2;
+      x0 = Math.min(x0, x - r);
+      y0 = Math.min(y0, y - r);
+      x1 = Math.max(x1, x + r);
+      y1 = Math.max(y1, y + r);
+    }
+    x0 = Math.max(0, Math.floor(x0));
+    y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(W, Math.ceil(x1));
+    y1 = Math.min(H, Math.ceil(y1));
+    this.dyeRect = x1 > x0 && y1 > y0 ? [x0, y0, x1, y1] : this.dyeRect;
   }
 
   /** Masih ada malam panas (kain perlu digambar ulang tiap frame). */
