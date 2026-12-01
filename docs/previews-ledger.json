@@ -758,6 +758,14 @@
       "sent": "2026-12-01",
       "drive": null,
       "driveId": null
+    },
+    {
+      "name": "lawu-desktop.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/lawu-desktop.mp4",
+      "size": 20683073,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
     }
   ]
 }
