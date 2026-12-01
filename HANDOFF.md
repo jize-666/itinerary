@@ -5,7 +5,9 @@ Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
-### Pertanyaan host 1 Des sesudah PR #29 dibuka: "kurang apa? belum gw merge kasih gw planning dulu" — RENCANA DIKIRIM, MENUNGGU PILIHAN HOST
+### Pertanyaan host 1 Des sesudah PR #29 dibuka: "kurang apa? belum gw merge kasih gw planning dulu" — DIJAWAB HOST: MERGE DULU, TES SESUDAHNYA
+
+**Jawaban host, kata demi kata:** "gausa, buat pr trs gw merge dulu. baru gw coba". Jadi rencana A dan B di bawah tidak dikerjakan sebelum merge; PR #29 tetap apa adanya untuk di-merge host, lalu host mencoba di HP. Temuan host dan butir B (kompilasi shader panggung tanpa memblokir, berkas worker mentah di build, video bersuara film 3D dan `/canting/`) menjadi PR berikutnya dari `main` terbaru.
 
 Tafsir: sebelum merge, host minta daftar yang masih kurang di PR #29 dan rencana berikutnya. Belum ada kode yang dikerjakan.
 
