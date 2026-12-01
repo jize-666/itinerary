@@ -839,3 +839,20 @@ Menggantikan tebakan tier dan tangga pengatur di "Panggung 3D, fondasi" dan paks
 - **Tanda menunggu:** selama tertahan, kilau emas bolak-balik di garis tengah tirai, supaya layar gelap tidak terasa macet.
 - **Hasil di Chromium:** long task selama tirai membuka 0, frame terburuk 50–150 ms (dulu 1,3–3,0 dtk). Harganya, tirai tertutup lebih lama (di renderer perangkat lunak 4,6–6 dtk dari klik; di GPU sungguhan kompilasi shader jauh lebih cepat).
 
+
+## Lereng Lawu dimuat lebih cepat (1 Des 2026), permintaan host: "5.lereng lawu dan dunia lawu, kerjakan"
+
+- **Relief terkemas tanpa kehilangan.** `relief.bin` (1,0 MB int16, disajikan Vercel tanpa kompresi sebagai `application/octet-stream`) diganti `public/stage/lawu/relief.lwz` (269 KB): prediktor bidang (kiri + atas − kiri-atas), residu zigzag dipisah byte rendah/tinggi, deflate-raw. `engine/stage/lawu/pack.ts` membukanya kembali persis ke byte LWH1 lama (SHA-256 terkunci diuji), dengan `DecompressionStream` dan cadangan fflate. Resolusi DEM tidak diturunkan.
+- **Dunia dibangun di worker.** `stage3d/lawu/scene.ts` membangun dunia sebagai data murni (typed array, instance, bola batas, sampel cakrawala); `build.worker.ts` menjalankannya di worker modul, thread utama hanya membungkus array jadi objek three lalu `compileAsync`. Jumlah segitiga dan checksum sama dengan kode lama. Tanpa worker: pembangun yang sama di thread utama dengan jeda antar bagian.
+- **Dimulai sedini mungkin.** Memulai worker butuh thread utama; bila dibuat di bingkai pertama panggung (saat thread utama sibuk kompilasi shader), worker baru berjalan detik-detik kemudian. Maka worker dibuat sebelum relief tiba, dan di tautan langsung Hari 2 `StageMount` memanggil `prefetchWorld` begitu tier diketahui; pemuat bab lalu memakai hasilnya (sekali, bila tier sama; tak diambil 60 dtk: dilepas).
+- **Tekstur gunungan menunggu.** ±1,7 MB tekstur gunungan baru diunduh sesudah dunia bab tempat tamu mendarat selesai (paling lama 8 dtk); di slide pertama tetap langsung (gerbang memakainya).
+- Hasil ukur di container (4G tiruan, cache kosong, renderer perangkat lunak): relief tiba 1,4 dtk (dulu 3,0), data dunia siap di worker ±2,6 dtk, dan thread utama tidak lagi membangun ±650 ribu segitiga sekaligus.
+
+## Ngebatik tanpa patah (1 Des 2026), keluhan host: "gw nyoba ngebatik/nggambar kemarin masih aga patah patah"
+
+Semua perubahan tidak mengubah piksel kain; yang dibuang hanya kerja yang hasilnya sudah pasti.
+- Kain belum dicelup (nila dan soga 0): `DYE_FS` menulis (0, 0, 0, 1) di mana pun, jadi pewarnaan ulang seluruh kain (4 MP, dua medan retak dan derau) tidak dijalankan tiap frame saat malam bertambah.
+- Sesudah dicelup: `DYE_FS` hanya membaca malam di texel-nya sendiri, jadi cukup kotak dab baru yang diwarnai ulang (scissor pada target pewarnaan).
+- Dab baru dan pendinginan malam digambar dalam satu lintasan ke target malam (urutan sama), bukan dua.
+- Titik sentuh kain = perpotongan sinar dengan bidang kain (kain datar di ruang lokalnya; lekuk hanya di shader), bukan raycast ke 11.520 segitiga di tiap sampel pointer; kotak kanvas disimpan agar tidak memaksa tata letak tiap sampel.
+- Diukur di renderer perangkat lunak (desktop 1280×800, satu goresan panjang): frame median saat menggores 466 → 100 ms, sama dengan saat diam.
