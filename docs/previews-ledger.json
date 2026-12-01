@@ -806,6 +806,22 @@
       "sent": "2026-12-01",
       "drive": null,
       "driveId": null
+    },
+    {
+      "name": "gong-judul-3d-hp.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/gong-judul-3d-hp.mp4",
+      "size": 15810405,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
+    },
+    {
+      "name": "gong-judul-3d-desktop.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/gong-judul-3d-desktop.mp4",
+      "size": 19487748,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
     }
   ]
 }

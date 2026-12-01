@@ -5,7 +5,7 @@ Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
-### Temuan host sesudah PR #29 di-merge (1 Des, uji di perangkat) — SEDANG DIKERJAKAN
+### Temuan host sesudah PR #29 di-merge (1 Des, uji di perangkat) — SELESAI, PR #30 MENUNGGU HOST
 
 PR #29 di-merge host 1 Des 10.14 UTC (squash `9028c3a`); branch kerja dimulai ulang dari `main` `9028c3a`.
 
@@ -17,7 +17,7 @@ Tafsir Claude (dikerjakan dengan skill `systematic-debugging`: cari akar masalah
 - [x] **C3. Fase mengantuk hilang, Clawd langsung tidur**: periksa urutan suasana diam (mengantuk → tidur) di otak Clawd.
 - [x] **C4 (tambahan host, kata demi kata: "fase dari normal ke ngantuknya itu kelamaan, buat jadi 4-5 detik diam jadi ngantuk").** Diam 4–5 dtk → mengantuk (sekarang 30 dtk). Tidur tetap tahap terpisah sesudahnya, supaya fase mengantuk sungguh terlihat (C3).
 - [x] **G1. Gong 3D hanya bisa dipukul sekali** ✅ (`f048624`, Sonnet; ditinjau Opus): gong di slide judul hari dan hero prolog kini punya bidang pukul tak terlihat (`.fs-hit`, "Pukul gongnya") tepat di atas gong (letak dari proyeksi shot yang sama dengan gong penutup, `useGongSpot`); klik/ketuk/Enter menabuh lagi tanpa hentakan kamera, tanpa pindah slide atau tahap, dengan jeda tabuh 1,5 dtk seperti biasa; di 2,5D cakram CSS ikut. Ketukan jari sungguhan di gong penutup sudah jalan (diuji CDP, dua ketukan 1,7 dtk). E2E baru 5 lulus; tes gong/judul/orbit/zoom 64 lulus, 1 gagal karena CPU penuh lalu lulus diulang sendiri; unit 802.
-- [ ] Tes (unit, e2e terdampak), HANDOFF, commit, PR, video pratinjau.
+- [x] Tes (unit 802, lint, typecheck, content:check, build, e2e terdampak), HANDOFF, commit, PR #30, video pratinjau: `kantuk-id-desktop/hp916` dan `kantuk-en-hp916` dikirim (tanpa biip; urutan suara benar), `kantuk-en-desktop` dan `gong-judul-3d-desktop` langsung ke ledger Drive, `gong-judul-3d-hp` dikirim. Ledger: 1019 MB belum di Drive (tepat di batas).
 
 **Permintaan host 1 Des (saat video dikirim), kata demi kata:** "yg inggris mana yaa", lalu "hp aja, dextop langsung simpan ke file yg mau dikirim ke gdrive". Tafsir: video `kantuk` versi Inggris (suara Ayla) direkam juga; mulai sekarang di chat cukup versi HP, versi desktop langsung dicatat di ledger untuk Drive tanpa dikirim ke chat (aturan ditambahkan di `CLAUDE.md` bagian pratinjau).
 
