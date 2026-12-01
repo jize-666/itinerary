@@ -694,6 +694,22 @@
       "sent": "2026-12-01",
       "drive": null,
       "driveId": null
+    },
+    {
+      "name": "clawd-suara-desktop.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/clawd-suara-desktop.mp4",
+      "size": 15971703,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
+    },
+    {
+      "name": "clawd-suara-hp916.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/clawd-suara-hp916.mp4",
+      "size": 16919514,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
     }
   ]
 }
