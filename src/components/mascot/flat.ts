@@ -12,6 +12,7 @@
 import "./flat.css";
 import type { Expression } from "@/engine/mascot/face";
 import type { Pose } from "@/engine/mascot/pose";
+import { FACE_COLORS, MOUTH } from "@/engine/mascot/kit-face";
 import { faceMarkup } from "./face-svg";
 
 /** Satuan kit → px sebelum skala. */
@@ -58,6 +59,8 @@ export type FlatFrame = {
   expression: Expression;
   /** Bukaan mata 0–1 (kedip). */
   open: number;
+  /** Bukaan mulut 0–1 (menguap saat mulai mengantuk); tanpa isi = tertutup. */
+  mouth?: number;
 };
 
 export function createFlatClawd(parent: HTMLElement, onTap: () => void) {
@@ -89,6 +92,7 @@ export function createFlatClawd(parent: HTMLElement, onTap: () => void) {
   const legBase = legs.map((l) => l.style.transform);
   let shown: Expression | null = null;
   let eyes: SVGGElement | null = null;
+  let mouth: SVGEllipseElement | null = null;
   const deg = (r: number) => `${((r * 180) / Math.PI).toFixed(2)}deg`;
 
   return {
@@ -98,8 +102,17 @@ export function createFlatClawd(parent: HTMLElement, onTap: () => void) {
         shown = fr.expression;
         svg.innerHTML = faceMarkup(fr.expression);
         eyes = svg.querySelector(".cf-eyes");
+        // mulut hanya ada saat menguap: elips yang membuka ke bawah dari bibir atas
+        svg.insertAdjacentHTML("beforeend", `<ellipse class="cf-mouth" cx="0" cy="${-MOUTH.y}" rx="${MOUTH.rx}" ry="0" fill="${FACE_COLORS.eyes}" visibility="hidden"/>`);
+        mouth = svg.querySelector(".cf-mouth");
       }
       eyes?.setAttribute("transform", `translate(0 0.2) scale(1 ${fr.open.toFixed(3)})`);
+      const mo = fr.mouth ?? 0;
+      mouth?.setAttribute("visibility", mo > 0.02 ? "visible" : "hidden");
+      if (mo > 0.02) {
+        mouth?.setAttribute("ry", (MOUTH.ry * mo).toFixed(4));
+        mouth?.setAttribute("cy", (-MOUTH.y + MOUTH.ry * mo).toFixed(4));
+      }
       // tombol seukuran badan + lengan + kaki, berpusat di tengah badan (bidang klik)
       const k = fr.size / (BODY.h * U);
       const bw = 3 * U * k;

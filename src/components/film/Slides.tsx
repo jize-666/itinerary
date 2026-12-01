@@ -1,13 +1,11 @@
 "use client";
-import { createContext, type CSSProperties, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, type CSSProperties, type ReactNode, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { audioStatus } from "@/engine/audio/status";
 import { useI18n } from "@/engine/i18n/useI18n";
 import type { Beat } from "@/engine/slides/beat";
 import type { Slide } from "@/engine/slides/build-slides";
 import type { LiveStore } from "@/engine/slides/live";
 import { stageBus } from "@/engine/stage/bus";
-import { gongSpot } from "@/engine/stage/gong";
-import { shotFor } from "@/engine/stage/shots";
 import { fmtDay, fmtSpan, waLink, waNumber } from "@/engine/today/format";
 import { guestShortName, type TripView } from "@/lib/trip";
 import { IconChat, IconClose, IconGong, IconHomeAdd, IconToday } from "../Icons";
@@ -18,7 +16,7 @@ import { HangingPass } from "../pass/Pass";
 import { DioramaLink } from "../today/DayPlan";
 import { GuestCloth } from "./GuestCloth";
 import { usePassToy } from "./pass-toy";
-import { useTitleStrike } from "./TitleStrike";
+import { useGongSpot, useTitleStrike } from "./TitleStrike";
 
 type Var = CSSProperties & Record<`--${string}`, string | number>;
 const d = (ms: number): Var => ({ "--d": `${ms}ms` });
@@ -52,6 +50,28 @@ export type LayerPos = "cur" | "in" | "out" | "away";
 type Ctx = { data: TripView; slide: Slide; pos?: LayerPos; beat?: Beat };
 
 /**
+ * Bidang sentuh gong di slide judul dan hero: tombol tak terlihat tepat di atas gong (3D: letak proyeksinya dari
+ * panggung; 2,5D: cakram CSS). Klik, ketuk, dan Enter menabuh gong lagi tanpa memindah slide.
+ */
+const GongHit = ({ onHit, strikes }: { onHit: () => void; strikes: number }) => {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      className="fs-hit"
+      data-sfx="ui-pop"
+      data-struck={strikes || undefined}
+      aria-label={t("film.gong")}
+      onClick={onHit}
+      onPointerEnter={(e) => e.pointerType === "mouse" && stageBus.setReady(true)}
+      onPointerLeave={() => stageBus.setReady(false)}
+      onFocus={(e) => e.currentTarget.matches(":focus-visible") && stageBus.setReady(true)}
+      onBlur={() => stageBus.setReady(false)}
+    />
+  );
+};
+
+/**
  * Cakram gong CSS di balik judul (film 2,5D; di 3D tidak digambar, gong ageng di panggung yang dipukul). Dipasang
  * ulang tiap pukulan supaya riaknya mulai dari hantaman (tahap gong di judul, Tugas 7b).
  */
@@ -66,10 +86,11 @@ const GongDisc = ({ strikes }: { strikes: number }) => (
 function Hero({ data, slide, pos, beat = 0 }: Ctx) {
   const { t, tx } = useI18n();
   const name = guestShortName(data);
-  const { body, strikes } = useTitleStrike(slide, pos, beat);
+  const { body, strikes, spot, hit } = useTitleStrike(slide, pos, beat);
   return (
-    <div ref={body} className="fl-body fl-body--center fs-hero fs-beat">
+    <div ref={body} className="fl-body fl-body--center fs-hero fs-beat" style={spot}>
       <GongDisc strikes={strikes} />
+      <GongHit onHit={hit} strikes={strikes} />
       {data.trip.city && (
         <p className="fs-kicker">
           <Benang text={data.trip.city} delay={200} />
@@ -263,14 +284,15 @@ function DayCard({ slide }: Ctx) {
 
 function Title({ slide, pos, beat = 0 }: Ctx) {
   const { lang, t, tx } = useI18n();
-  const { body, strikes } = useTitleStrike(slide, pos, beat);
+  const { body, strikes, spot, hit } = useTitleStrike(slide, pos, beat);
   if (slide.kind !== "title") return null;
   const { day } = slide;
   return (
-    <div ref={body} className="fl-body fl-body--center fs-title fs-beat">
+    <div ref={body} className="fl-body fl-body--center fs-title fs-beat" style={spot}>
       <span className="fs-bar fs-bar--top" aria-hidden="true" />
       <span className="fs-bar fs-bar--bottom" aria-hidden="true" />
       <GongDisc strikes={strikes} />
+      <GongHit onHit={hit} strikes={strikes} />
       <p className="fs-kicker">
         <Benang text={`${t("today.day", { n: day.n })} · ${fmtDay(day.date, lang)}`} delay={500} />
       </p>
@@ -312,7 +334,7 @@ function GongClose({ slide, pos }: Ctx) {
   const { t, tx } = useI18n();
   const [strikes, setStrikes] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState<Var>({});
+  const spot = useGongSpot(wrap, slide);
   const lastFlat = useRef(-1e9);
   const cameFrom = useRef<LayerPos | undefined>(undefined);
 
@@ -346,22 +368,6 @@ function GongClose({ slide, pos }: Ctx) {
     return () => clearTimeout(timer);
   }, [pos, strike]);
   useEffect(() => () => stageBus.setReady(false), []);
-
-  // bidang sentuh tombol ditaruh tepat di atas gong 3D: letak gong di layar dihitung dari shot slide ini
-  useLayoutEffect(() => {
-    const film = wrap.current?.closest<HTMLElement>(".film");
-    if (!film) return;
-    const place = () => {
-      const [w, h] = [film.clientWidth, film.clientHeight];
-      if (!w || !h) return;
-      const g = gongSpot(shotFor(slide, { aspect: w / h }), w / h);
-      setSpot({ "--gong-x": `${g.x.toFixed(2)}%`, "--gong-y": `${g.y.toFixed(2)}%`, "--gong-d": `${g.d.toFixed(2)}%` });
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(film);
-    return () => ro.disconnect();
-  }, [slide]);
 
   if (slide.kind !== "gong") return null;
   return (

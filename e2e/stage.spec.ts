@@ -1292,3 +1292,81 @@ test.describe("partikel per fase (Tugas 8.4, host 18 Nov: \"dah gw merge, lanjut
     expect(count.on).toBeGreaterThan(count.off + 40);
   });
 });
+
+test.describe("gong bisa dipukul berulang: ketuk jari dan klik (laporan host: \"gong 3D hanya bisa di pukul sekali\")", () => {
+  const strikes = async (page: Page) => (await stats(page))?.strikes ?? -1;
+  /** Ketukan jari sungguhan lewat CDP (bukan `click()` terprogram): touchStart lalu touchEnd di titik yang sama. */
+  async function tap(page: Page, x: number, y: number) {
+    const cdp = await page.context().newCDPSession(page);
+    const pt = [{ x: Math.round(x), y: Math.round(y) }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+  }
+  const center = async (loc: ReturnType<Page["locator"]>) => {
+    const b = (await loc.boundingBox())!;
+    return [b.x + b.width / 2, b.y + b.height / 2] as const;
+  };
+  /** Pukulan baru ditolak selama tabuh berayun (1,5 dtk): beri jarak ≥ 1,6 dtk antar ketukan. */
+  const REST_MS = 1700;
+
+  test("HP: dua ketukan jari di gong penutup hari, berjarak ≥ 1,6 dtk, keduanya memukul", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "iphone", "sentuhan hanya di HP");
+    test.slow();
+    await open3d(page, "?stage=lite", "#day-2");
+    await step(page, "ArrowUp");
+    await expect(film(page)).toHaveAttribute("data-slide", "day-1/gong");
+    const strike = page.locator(".fl-layer[data-pos='cur'] .fs-strike");
+    await expect.poll(() => strikes(page), { timeout: WAIT }).toBe(1); // otomatis saat tiba
+    for (const n of [2, 3]) {
+      await page.waitForTimeout(REST_MS);
+      const [x, y] = await center(strike);
+      await tap(page, x, y);
+      await expect.poll(() => strikes(page), { timeout: WAIT }).toBe(n);
+      await expect(strike).toHaveAttribute("data-struck", String(n));
+    }
+    expect(await film(page).getAttribute("data-slide")).toBe("day-1/gong");
+  });
+
+  for (const [name, hash] of [
+    ["judul hari", "#day-1"],
+    ["hero prolog", ""],
+  ] as const) {
+    test(`${name}: gong 3D bisa diketuk berulang tanpa pindah slide atau tahap (jari di HP, klik dan Enter di desktop)`, async ({ page }, testInfo) => {
+      test.slow();
+      const touch = testInfo.project.name === "iphone";
+      await open3d(page, "?stage=lite", hash);
+      await nextFrames(page);
+      const slide = await film(page).getAttribute("data-slide");
+      const hit = page.locator(".fl-layer[data-pos='cur'] .fs-hit");
+      await expect(hit).toHaveAccessibleName(/gong/i);
+      const base = await strikes(page);
+      const [x, y] = await center(hit);
+      const view = page.viewportSize()!;
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(view.width);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(view.height);
+      for (let n = 1; n <= 2; n++) {
+        if (n > 1) await page.waitForTimeout(REST_MS);
+        if (touch) await tap(page, x, y);
+        else await page.mouse.click(x, y);
+        await expect.poll(() => strikes(page), { timeout: WAIT }).toBe(base + n);
+        expect(await film(page).getAttribute("data-slide")).toBe(slide);
+        await expect(film(page)).not.toHaveAttribute("data-beat", /.+/); // teks tetap di tempatnya
+      }
+      if (!touch) {
+        await hit.focus();
+        await page.waitForTimeout(REST_MS);
+        await page.keyboard.press("Enter");
+        await expect.poll(() => strikes(page), { timeout: WAIT }).toBe(base + 3);
+        expect(await film(page).getAttribute("data-slide")).toBe(slide);
+        await expect(film(page)).not.toHaveAttribute("data-beat", /.+/);
+      }
+      // tahap gong lewat langkah maju tetap berjalan sesudahnya
+      await page.waitForTimeout(REST_MS);
+      await page.keyboard.press("ArrowDown");
+      await expect(film(page)).toHaveAttribute("data-beat", "out");
+    });
+  }
+});

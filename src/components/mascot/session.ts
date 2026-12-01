@@ -16,7 +16,7 @@ import { Clawd, type ClawdFrame } from "@/engine/mascot/clawd";
 import { bestSide, PASS_BODY_WEIGHT, PASS_CANDIDATES, type Block, BLOCK_WEIGHT, type BubbleSide, Guide, type GuideContext, readSeen, type Spot, spotAt, stillApplies, writeSeen } from "@/engine/mascot/guide";
 import type { PassSignal } from "@/engine/stage/bus";
 import { INTRO, TIPS, type TipId } from "@/engine/mascot/lines";
-import { clipMs, clipUrl } from "@/engine/mascot/voice";
+import { clipMs, clipUrl, createReactionPreload, needsBeep, VOICE } from "@/engine/mascot/voice";
 
 /** Tinggi badan Clawd di layar (bagian sisi layar terpendek). */
 export const BODY_FRAC = { wide: 0.15, tall: 0.19 } as const;
@@ -25,8 +25,6 @@ const BUBBLE_EST = { wide: { w: 332, h: 84 }, tall: { w: 292, h: 80 } } as const
 /** Tata letak slide diukur sekian detik sesudah tiba (teks dan kartu sudah selesai muncul). */
 const SETTLE = 0.45;
 const TIP_IDS = Object.keys(TIPS) as TipId[];
-/** Suara kalimat hanya dimulai bila frame pertamanya datang paling lambat sekian ms sesudah kalimat muncul. */
-const VOICE_START = 400;
 
 /** Kotak isi slide dan chrome yang sebaiknya tidak ditutupi (px, relatif terhadap akar film). */
 export function blocksOf(el: HTMLElement): Block[] {
@@ -83,8 +81,8 @@ export function createSession({ touch }: { touch: boolean }) {
   });
   /** Kalimat bersuara yang sedang diputar: kunci + klip + bahasa + saat muncul. */
   let voiced = "";
-  /** Klip kalimat ini terlambat dimulai (atau tidak diputar): sisanya dibiipkan. */
-  let voiceSkipped = false;
+  /** Klip reaksi (tap, bangun, marah, ...) diunduh lebih dulu supaya tidak terlambat dan terbuang di HP. */
+  const preload = createReactionPreload((names) => audioStatus.prepareVoice(names.map((n) => clipUrl(brain.lang, n))));
   /** Kalimat yang terakhir dibiipkan: kunci + saat muncul, huruf yang sudah tampil di frame itu. */
   let beeped: { key: string; shown: number } | null = null;
   let lastBeep = -Infinity;
@@ -137,12 +135,11 @@ export function createSession({ touch }: { touch: boolean }) {
       if (voiceKey !== voiced) {
         if (voiced) audioStatus.hush();
         voiced = voiceKey;
-        voiceSkipped = false;
-        if (speech?.voice && speech.voicing && ms - speech.since <= VOICE_START) audioStatus.voice(clipUrl(brain.lang, speech.voice));
-        else if (speech?.voice) voiceSkipped = true;
+        if (speech?.voice && speech.voicing && ms - speech.since <= VOICE.young) audioStatus.voice(clipUrl(brain.lang, speech.voice));
       }
+      preload.step(audioStatus.voiceOn(), started, brain.lang, touch);
       // biip: hanya kalimat tanpa klip (kata yang baru terketik sejak frame lalu; kalimat baru mulai dari huruf pertama)
-      if (speech && speech.fade === 1 && (!speech.voice || voiceSkipped)) {
+      if (speech && needsBeep(speech)) {
         const key = `${speech.id}|${speech.since}`;
         const from = beeped?.key === key ? beeped.shown : 0;
         if (speech.shown > from) {

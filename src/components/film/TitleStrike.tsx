@@ -9,7 +9,7 @@
  * huruf dan butir debu menerima arah terbangnya sebagai variabel CSS. Film 2,5D (tanpa 3D) memakai cakram gong CSS
  * dan riaknya; di 3D gong ageng di panggung yang dipukul.
  */
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { audioStatus } from "@/engine/audio/status";
 import type { Beat } from "@/engine/slides/beat";
 import type { Slide } from "@/engine/slides/build-slides";
@@ -27,6 +27,8 @@ export const SUCK = 0.92;
 const SPREAD = 0.26;
 /** Lama huruf kembali dari gong ke tempatnya (detik). */
 export const UNSUCK = 0.74;
+/** Film 2,5D: bunyi gong dari ketukan tidak ditumpuk lebih rapat dari ini (detik). Di 3D jaraknya diatur ayunan tabuh. */
+const FLAT_GAP_S = 0.6;
 /** Butir debu emas paling banyak (dua per huruf untuk judul pendek). */
 const DUST_MAX = 48;
 
@@ -147,13 +149,61 @@ function scatter(body: HTMLElement, b: Burst): () => void {
 }
 
 /**
- * Tahap gong pada satu slide judul. Mengembalikan ref untuk badan slide dan nomor pukulan (untuk memulai ulang riak
- * cakram CSS).
+ * Letak gong di layar menurut shot kamera slide ini (persen lebar/tinggi film, dan garis tengahnya), dihitung ulang
+ * saat film berubah ukuran. Dipakai bidang sentuh tombol pukul di slide gong penutup, judul hari, dan hero; di 3D
+ * panggung menimpanya tiap frame dengan letak sebenarnya (sudah termasuk zoom, kitar, dan parallax).
  */
-export function useTitleStrike(slide: Slide, pos: LayerPos | undefined, beat: Beat): { body: RefObject<HTMLDivElement | null>; strikes: number } {
+export function useGongSpot(ref: RefObject<HTMLElement | null>, slide: Slide): CSSProperties {
+  const [spot, setSpot] = useState<CSSProperties>({});
+  useLayoutEffect(() => {
+    const film = ref.current?.closest<HTMLElement>(".film");
+    if (!film) return;
+    const place = () => {
+      const [w, h] = [film.clientWidth, film.clientHeight];
+      if (!w || !h) return;
+      const g = gongSpot(shotFor(slide, { aspect: w / h }), w / h);
+      setSpot({ "--gong-x": `${g.x.toFixed(2)}%`, "--gong-y": `${g.y.toFixed(2)}%`, "--gong-d": `${g.d.toFixed(2)}%` } as CSSProperties);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(film);
+    return () => ro.disconnect();
+  }, [ref, slide]);
+  return spot;
+}
+
+/**
+ * Tahap gong pada satu slide judul. Mengembalikan ref untuk badan slide, nomor pukulan (untuk memulai ulang riak
+ * cakram CSS), letak gong di layar (untuk bidang sentuh), dan `hit`: pukulan dari ketukan/klik/Enter di gong, yang
+ * boleh diulang kapan pun (tanpa mengubah slide atau tahap; tabuh yang masih berayun menolaknya).
+ */
+export function useTitleStrike(
+  slide: Slide,
+  pos: LayerPos | undefined,
+  beat: Beat,
+): { body: RefObject<HTMLDivElement | null>; strikes: number; spot: CSSProperties; hit: () => void } {
   const body = useRef<HTMLDivElement>(null);
   const [strikes, setStrikes] = useState(0);
   const was = useRef<Beat>(0);
+  const lastFlat = useRef(-1e9);
+  const spot = useGongSpot(body, slide);
+
+  /** Satu pukulan tanpa hentakan kamera: bunyi, api naga, dan riak. `manual` = dari ketukan (diberi jarak di 2,5D). */
+  const strike = useCallback((manual: boolean) => {
+    const due = stageBus.strikeGong({ kick: false });
+    if (due === "busy") return;
+    if (due === "flat") {
+      const now = performance.now() / 1000;
+      if (manual && now - lastFlat.current < FLAT_GAP_S) return;
+      lastFlat.current = now;
+      audioStatus.scene("gong", STRIKE.impact);
+    } else {
+      audioStatus.scene("gong", due);
+      audioStatus.scene("api-naga", due + 0.08, 0.55);
+    }
+    setStrikes((n) => n + 1);
+  }, []);
+  const hit = useCallback(() => strike(true), [strike]);
 
   // menuju slide ini: bunyi gong dan api naga disiapkan
   useEffect(() => {
@@ -177,16 +227,7 @@ export function useTitleStrike(slide: Slide, pos: LayerPos | undefined, beat: Be
     const unscatter = b ? scatter(el, b) : undefined;
     // tabuh mulai berayun supaya hantamannya jatuh saat huruf terakhir masuk ke gong; kamera tidak terhentak
     const swing = setTimeout(
-      () => {
-        const due = stageBus.strikeGong({ kick: false });
-        if (due === "busy") return;
-        if (due === "flat") audioStatus.scene("gong", STRIKE.impact);
-        else {
-          audioStatus.scene("gong", due);
-          audioStatus.scene("api-naga", due + 0.08, 0.55);
-        }
-        setStrikes((n) => n + 1);
-      },
+      () => strike(false),
       Math.max(0, (SUCK - STRIKE.impact) * 1000),
     );
     // debu dilepas sesudah semuanya masuk ke gong (atau begitu tahap berganti lagi)
@@ -196,7 +237,7 @@ export function useTitleStrike(slide: Slide, pos: LayerPos | undefined, beat: Be
       clearTimeout(clear);
       unscatter?.();
     };
-  }, [beat, pos, slide]);
+  }, [beat, pos, slide, strike]);
 
-  return { body, strikes };
+  return { body, strikes, spot, hit };
 }

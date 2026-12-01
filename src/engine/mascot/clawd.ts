@@ -9,7 +9,7 @@
  * - Selama kalimat diketik atau suaranya berbunyi Clawd bergerak "bicara" (lengan menjelaskan) bila tidak sedang
  *   bergerak lain.
  * - Suara (`voice.ts`): bila `voice.on()`, kalimat yang punya klip ditahan sampai klipnya selesai; `voice.prepare`
- *   diberi nama klip kalimat yang baru diantrekan supaya bisa diunduh lebih dulu. Kalimat tanpa klip dibiipkan sesi
+ *   diberi nama klip kalimat yang baru diantrekan supaya bisa diunduh lebih dulu. Hanya kalimat yang tidak punya klip yang dibiipkan sesi
  *   (`components/mascot/session.ts`, `beep.ts`).
  * Murni: waktu dalam milidetik dari pemanggil.
  */
@@ -56,17 +56,20 @@ export class Clawd {
     this.lang = lang;
     this.touch = touch;
     this.clock = now;
-    this.dialogue = new Dialogue((u) => (u.clip && this.voice?.on() ? clipMs(this.lang, u.clip()) : null));
-    this.behavior = new MascotBehavior(now, { onSpeech: (line) => this.speak(line), onRest: () => this.speak("rest") });
+    this.dialogue = new Dialogue(
+      (u) => (u.clip && this.voice?.on() ? clipMs(this.lang, u.clip()) : null),
+      (u) => !!u.clip && clipMs(this.lang, u.clip()) !== null,
+    );
+    this.behavior = new MascotBehavior(now, { onSpeech: (line, variant) => this.speak(line, variant), onRest: () => this.speak("rest") });
   }
 
-  /** Kalimat dari kunci ucapan, dengan variasi bergilir. */
-  private speak(key: SpeechKey) {
+  /** Kalimat dari kunci ucapan: `variant` bila keadaan menentukan (bangun), selain itu variasi bergilir. */
+  private speak(key: SpeechKey, variant?: number) {
     const options = SAY[key];
-    const n = this.turns[key] ?? 0;
-    this.turns[key] = n + 1;
-    const text = options[n % options.length]!;
-    this.say([this.line(`${key}.${n % options.length}`, text)], this.clock, true);
+    const n = variant ?? this.turns[key] ?? 0;
+    if (variant === undefined) this.turns[key] = n + 1;
+    const i = n % options.length;
+    this.say([this.line(`${key}.${i}`, options[i]!)], this.clock, true);
   }
 
   private line(id: string, t: Text): Utterance {

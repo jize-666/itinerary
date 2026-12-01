@@ -65,20 +65,21 @@ describe("perilaku maskot: klik, spam, diam", () => {
     expect(b.tick(1500).mood).not.toBe("happy");
   });
 
-  it("diam 30 dtk → mengantuk, 60 dtk → tidur (menunggu perjalanan selesai); klik pertama membangunkan", () => {
+  it("diam 4,5 dtk → mengantuk, 20 dtk → tidur (menunggu perjalanan selesai); klik pertama membangunkan", () => {
     let rests = 0;
     const said: string[] = [];
     const b = new MascotBehavior(0, { onRest: () => rests++, onSpeech: (l) => said.push(l) });
     expect(b.tick(MASCOT.sleepyAfter - 1).mood).toBe("neutral");
     expect(b.tick(MASCOT.sleepyAfter).mood).toBe("sleepy");
-    expect(rests).toBe(1);
+    expect(rests).toBe(0); // mengantuk tanpa ucapan; pamit istirahat saat jatuh tidur
     b.setTraveling(true);
     expect(b.tick(MASCOT.sleepAfter).mood).toBe("sleepy");
     b.setTraveling(false);
     expect(b.tick(MASCOT.sleepAfter + 1000).mood).toBe("sleeping");
+    expect(rests).toBe(1);
     expect(b.tick(MASCOT.sleepAfter + 1000).motion).toBe("sleep");
-    b.tap(62000);
-    const s = b.tick(62001);
+    b.tap(MASCOT.sleepAfter + 2000);
+    const s = b.tick(MASCOT.sleepAfter + 2001);
     expect(s.mood).toBe("curious");
     expect(s.motion).toBe("wake");
     expect(said).toContain("wake");
@@ -112,7 +113,9 @@ describe("perilaku maskot: klik, spam, diam", () => {
     b.visibility(false, 101100);
     expect(b.tick(102099).mood).toBe("happy");
     expect(b.tick(102100).mood).toBe("neutral");
-    expect(b.tick(120000).mood).not.toBe("sleepy");
+    // hitungan diam mulai lagi dari saat tab tampil (101100), bukan dari sebelum disembunyikan
+    expect(b.tick(101100 + MASCOT.sleepyAfter - 1).mood).not.toBe("sleepy");
+    expect(b.tick(101100 + MASCOT.sleepyAfter).mood).toBe("sleepy");
   });
 });
 
@@ -141,7 +144,7 @@ describe("perjalanan maskot", () => {
   });
 });
 
-const ALL = ["hover", "greet", "fly", "point", "happy", "angry", "sleep", "wake", "surprised", "look", "talk"] as const;
+const ALL = ["hover", "greet", "fly", "point", "happy", "angry", "sleep", "wake", "surprised", "look", "talk", "doze"] as const;
 
 describe("wajah dan pose maskot (kit Claude v4)", () => {
   it("delapan suasana hati memakai ekspresi kit, masing-masing berbeda", () => {

@@ -24,6 +24,9 @@ export const FACE_DIM = {
   cheekRadius: 0.095,
 } as const;
 
+/** Mulut menguap (hanya saat mulai mengantuk), ruang wajah Y ke atas: lebar setengah, tinggi setengah terbuka penuh, bibir atas. */
+export const MOUTH = { rx: 0.1, ry: 0.08, y: -0.07 } as const;
+
 export const FACE_COLORS = { eyes: "#242120", cheeks: "#F3A184" } as const;
 
 /** Mata dan alis kiri/kanan tiap ekspresi (kit: indeks 0 = sisi −X). */
@@ -60,6 +63,8 @@ export function expressionShape(ex: Expression): { eyes: [EyeType, EyeType]; bro
 export const EYE_BOX: Partial<Record<EyeType, { w: number; h: number; r: number; y: number }>> = {
   open: { w: 0.13, h: 0.17, r: 0.026, y: 0 },
   angry: { w: 0.13, h: 0.1, r: 0.02, y: -0.025 },
+  // mengantuk: kelopak atas berat menutup separuh mata (bukan garis tertutup seperti tidur)
+  sleepy: { w: 0.14, h: 0.076, r: 0.02, y: -0.034 },
 };
 
 /** Mata bulat: elips (jari-jari X, Y), dalam ruang mata sebelum skala 1,65. */
@@ -84,16 +89,6 @@ export const EYE_STROKE: Partial<Record<EyeType, { points: readonly Pt[]; width:
       [0.105, 0],
     ],
     width: 0.041,
-  },
-  sleepy: {
-    points: [
-      [-0.105, 0.025],
-      [-0.052, -0.014],
-      [0, -0.03],
-      [0.052, -0.014],
-      [0.105, 0.025],
-    ],
-    width: 0.043,
   },
   sad: {
     points: [

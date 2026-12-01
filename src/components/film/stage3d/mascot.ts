@@ -209,7 +209,7 @@ export function createMascot(shared: Shared) {
         base: [input.pos.x / input.size, input.pos.y / input.size, input.pos.z / input.size],
         yaw,
       });
-      batch.face(m.expression, m.open);
+      batch.face(m.expression, m.open, m.mouth);
 
       // ---- pivot kit. Badan: tumpu di dasar badan, lentur (geser) + regang bervolume tetap, lalu putaran pose ----
       const { pose, stretch, shearX: shx, shearZ: shz } = m;

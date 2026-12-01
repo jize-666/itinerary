@@ -1,9 +1,38 @@
 # HANDOFF
 
-Diperbarui 1 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #28 (audit host 27 Nov) di-merge host 27 Nov** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
+Diperbarui 1 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #29 (permintaan host 1 Des) di-merge host 1 Des** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
 Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md`. Keputusan desain: `docs/design/decisions.md`.
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
+
+### Temuan host sesudah PR #29 di-merge (1 Des, uji di perangkat) — SELESAI, PR #30 MENUNGGU HOST
+
+PR #29 di-merge host 1 Des 10.14 UTC (squash `9028c3a`); branch kerja dimulai ulang dari `main` `9028c3a`.
+
+**Kata host, kata demi kata:** "sudah merge, temuan: clawd; 1. suara clawd en/id, yang "aku ga tidur kok" itu ga ada 2. ada beberapa suara biipp yang masih terdengar. 3. fase ngantuk nya kok ga ada? langsung tidur gong, 3D: hanya bisa di pukul sekali".
+
+Tafsir Claude (dikerjakan dengan skill `systematic-debugging`: cari akar masalah dan tes merah dulu, baru perbaikan):
+- [x] **C1. Klip "Eh! Aku nggak tidur kok!" / "Huh! I wasn't sleeping!" (`wake.0`) tidak terdengar** di EN maupun ID: klipnya ada di repo, jadi kemungkinan kalimat itu tidak pernah diucapkan, diucapkan saat klip tidak boleh diputar, atau nama klipnya tidak cocok.
+- [x] **C2. Biip masih terdengar di beberapa kalimat**: cari kalimat mana yang jatuh ke biip (klip terlambat lebih dari batas mulai, kunci tanpa klip, atau jalur yang tidak memakai pemutar klip).
+- [x] **C3. Fase mengantuk hilang, Clawd langsung tidur**: periksa urutan suasana diam (mengantuk → tidur) di otak Clawd.
+- [x] **C4 (tambahan host, kata demi kata: "fase dari normal ke ngantuknya itu kelamaan, buat jadi 4-5 detik diam jadi ngantuk").** Diam 4–5 dtk → mengantuk (sekarang 30 dtk). Tidur tetap tahap terpisah sesudahnya, supaya fase mengantuk sungguh terlihat (C3).
+- [x] **G1. Gong 3D hanya bisa dipukul sekali** ✅ (`f048624`, Sonnet; ditinjau Opus): gong di slide judul hari dan hero prolog kini punya bidang pukul tak terlihat (`.fs-hit`, "Pukul gongnya") tepat di atas gong (letak dari proyeksi shot yang sama dengan gong penutup, `useGongSpot`); klik/ketuk/Enter menabuh lagi tanpa hentakan kamera, tanpa pindah slide atau tahap, dengan jeda tabuh 1,5 dtk seperti biasa; di 2,5D cakram CSS ikut. Ketukan jari sungguhan di gong penutup sudah jalan (diuji CDP, dua ketukan 1,7 dtk). E2E baru 5 lulus; tes gong/judul/orbit/zoom 64 lulus, 1 gagal karena CPU penuh lalu lulus diulang sendiri; unit 802.
+- [x] Tes (unit 802, lint, typecheck, content:check, build, e2e terdampak), HANDOFF, commit, PR #30, video pratinjau: `kantuk-id-desktop/hp916` dan `kantuk-en-hp916` dikirim (tanpa biip; urutan suara benar), `kantuk-en-desktop` dan `gong-judul-3d-desktop` langsung ke ledger Drive, `gong-judul-3d-hp` dikirim. Ledger: 1019 MB belum di Drive (tepat di batas).
+
+**Permintaan host 1 Des (saat video dikirim), kata demi kata:** "yg inggris mana yaa", lalu "hp aja, dextop langsung simpan ke file yg mau dikirim ke gdrive". Tafsir: video `kantuk` versi Inggris (suara Ayla) direkam juga; mulai sekarang di chat cukup versi HP, versi desktop langsung dicatat di ledger untuk Drive tanpa dikirim ke chat (aturan ditambahkan di `CLAUDE.md` bagian pratinjau).
+
+**C1–C4 selesai (`32f48a3`, Sonnet; ditinjau Opus):**
+1. Selesai: kalimat bangun menurut keadaan (dari kantuk "Eh! Aku nggak tidur kok!", dari tidur "Hoaam... sudah pagi, ya?"); klip reaksi (±22) diunduh lebih dulu begitu suara menyala, per bahasa; biip hanya untuk kalimat tanpa klip; kalimat yang baru mulai (≤ 1,2 dtk) diperiksa ulang tiap frame sehingga suara yang baru menyala langsung memutar klipnya; mengantuk sesudah diam 4,5 dtk (`doze.ts`: menguap sekali, kelopak berat yang turun pelan 2,4 dtk lalu tersentak terbuka, badan menunduk; tanpa "z" dan tanpa bicara; Calm/gerak dikurangi: mata setengah terbuka diam), tidur sesudah 20 dtk dengan "Hoaam... aku istirahat sebentar, ya"; marah yang reda dihitung kegiatan (tidak langsung mengantuk). Di 2,5D dan 3D (mulut dan kelopak baru di `kit-face.ts`, `flat.ts`, `claude-batch.ts`).
+2. Tes: unit 802/802 (18 baru di `clawd-doze.test.ts`, merah dulu tanpa perbaikan), lint, typecheck, content:check, build; e2e Clawd di `film` + `stage` 16 lulus. Lembar kontak 2,5D: normal → menguap 4,4 dtk → kelopak turun/tersentak → tidur dengan "z" 20,4 dtk. Belum didengar di perangkat.
+3. Berikutnya: video `kantuk` (ID, desktop + HP, bersuara) dan `gongjudul` (3D), PR.
+
+**Penelusuran akar masalah (Opus, 1 Des; reproduksi di browser dengan suara menyala, film 2,5D dan 3D):**
+- C2 terbukti: kalimat pertama ("Halo! Aku Clawd.") berbunyi biip karena saat kalimat mulai mesin audio belum termuat (atau suara baru dinyalakan), sehingga kalimat itu diputuskan "tanpa klip" dan sesi jatuh ke biip sepanjang kalimat; jalur yang sama untuk bingkai pertama yang terlambat > 400 ms.
+- C1: di desktop "Eh! Aku nggak tidur kok!" bersuara. Dua sebab di HP: kalimat bangun bergiliran tanpa melihat keadaan (bangun kedua = "Hoaam... sudah pagi, ya?"), dan klip reaksi baru diunduh saat diucapkan sehingga di 4G bisa terlambat > 0,6 dtk dan dibuang diam-diam.
+- C3: foto 2,5D menunjukkan wajah "mengantuk" sudah bermata tertutup dengan "z" (tampak tidur) dan tanpa gerak kantuk; maka terasa langsung tidur.
+- G1: di slide judul hari dan hero prolog gong 3D hanya ditabuh sekali oleh langkah gulir (tanpa tombol pukul); gong penutup bisa dipukul lagi (sudah dites, jeda ≥ 1,5 dtk).
+
+**Keputusan (Opus):** mengantuk sesudah diam 4,5 dtk (mata setengah terpejam yang terkantuk-kantuk, angguk, satu kuap, tanpa "z" dan tanpa bicara); tidur sesudah 20 dtk dengan kalimat "Hoaam... aku istirahat sebentar, ya"; bangun dari mengantuk = "Eh! Aku nggak tidur kok!", dari tidur = "Hoaam... sudah pagi, ya?"; biip hanya untuk kalimat tanpa klip; klip reaksi diunduh lebih dulu; gong judul/hero bisa dipukul lagi dengan klik/tap/Enter tanpa hentakan kamera dan tanpa pindah slide. Dikerjakan dua agen Sonnet (Clawd; gong), ditinjau Opus.
 
 ### Pertanyaan host 1 Des sesudah PR #29 dibuka: "kurang apa? belum gw merge kasih gw planning dulu" — DIJAWAB HOST: MERGE DULU, TES SESUDAHNYA
 

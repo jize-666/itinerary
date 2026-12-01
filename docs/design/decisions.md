@@ -437,6 +437,14 @@ Pratinjau: video `scripts/preview/record-today.cjs` (sebelum trip dan hari perta
 - **Pukulan.** Tabuh mulai berayun supaya hantamannya jatuh tepat saat huruf terakhir masuk (0,92 dtk sesudah langkah). Efeknya sama dengan gong penutup hari (bunyi, kilatan, retakan bara, riak, bunga api, napas api naga), tetapi **tanpa hentakan kamera**: kamera tetap di shot judul. Gong penutup hari tidak berubah. Film 2,5D: cakram gong CSS di balik judul (kini juga di judul hari) beriak dari hantaman, dengan bunyi gong.
 - **Calm mode:** tahapnya tetap ada; teks hilang seketika dan gong tetap ditabuh.
 
+### Gong judul dan hero bisa dipukul lagi (1 Des 2026), laporan host di HP: "gong, 3D: hanya bisa di pukul sekali"
+
+Penyebab: di judul hari dan hero prolog gong ageng 3D hanya dipukul satu kali, oleh langkah maju pertama (tahap gong, 7b). Tidak ada tombol di sana, jadi mengetuk gongnya tidak melakukan apa-apa. Gong penutup hari sudah bisa dipukul berulang. Jalur sentuhan di `input.ts` tidak bermasalah: ketukan jari sungguhan (CDP `touchStart`/`touchEnd`) di tombol `.fs-strike` dua kali, berjarak ≥ 1,6 dtk, memukul dua kali (e2e baru).
+
+- **Tombol `.fs-hit`** (`GongHit` di `Slides.tsx`) di judul hari dan hero: tak terlihat, bernama "Pukul gongnya", bisa difokus dan ditekan Enter. Letaknya sama dengan bidang sentuh gong penutup (`useGongSpot` di `TitleStrike.tsx`, proyeksi shot kamera lewat `gongSpot`; di 3D panggung menimpanya tiap frame dengan letak sebenarnya, termasuk zoom dan kitar). Dipasang di atas teks judul, jadi seluruh gong bisa diketuk.
+- **Pukulan** lewat jalur yang sama dengan tahap gong: `stageBus.strikeGong({ kick: false })` (tanpa hentakan kamera, aturan host untuk slide judul), penjaga jeda 1,5 dtk (tabuh masih berayun = ditolak), bunyi gong dan api naga, riak, dan reaksi Clawd lewat pendengar `onStrike`. Slide dan tahap tidak berubah (huruf judul tidak ikut tersedot); tahap gong lewat langkah maju tetap berjalan seperti sebelumnya.
+- **Film 2,5D:** tombol yang sama di atas cakram CSS (letak dan ukuran sama), bunyi gong dan riak cakram mulai lagi; bunyi tidak ditumpuk lebih rapat dari 0,6 dtk (seperti gong penutup). Gong penutup hari tidak diubah.
+
 ## Zoom dan kamera mengitari gong ±90° (14 Nov 2026), permintaan host: "itu previews pas gong, bisa di zoom in/out? kemera bisa pindah haluan ke kanan dan kiri?", lalu "dua dua nya, 90derajat"
 
 **Status: selesai, menunggu tinjauan host atas video.** Berkas: `ORBIT`/`orbitFromDrag` (`engine/motion/view.ts`), `stageBus` (`setGongHere("gong" | "title" | null)`, `orbit*`), `bindInput` (`engine/slides/input.ts`), `stage3d/runtime.ts`, `film.css`.
@@ -893,3 +901,35 @@ sebagai cadangan.
   tanpa alasan karena memakai kredit), simpan MP3 mentah ke `<folder-mentah>/<lang>/<kunci>.mp3`, jalankan `build` lalu
   `check`. Dua klip direkam ulang sekali: `intro.3` EN ("Click on me, anytime", sebelumnya terdengar "Flick me") dan
   `clawd.soga` EN (ditulis "So-gah" karena terdengar "soak up"), naskahnya diubah sesuai.
+
+## Clawd mengantuk dan suara tanpa biip (1 Des 2026), temuan host di HP: "aku ga tidur kok ga ada", "masih ada biip", "fase ngantuk nya kok ga ada? langsung tidur", "4-5 detik diam jadi ngantuk"
+
+- **Biip hanya untuk kalimat tanpa klip.** Penyebab: saat kalimat pertama ("Halo! Aku Clawd.") mulai, mesin audio belum
+  dimuat atau suara baru menyala sesaat kemudian, jadi `voiceOf` memberi null dan sesi membiipkan seluruh kalimat; frame
+  pertama yang telat (> 400 ms) juga jatuh ke biip. Sekarang `SpeechFrame.clipped` = kalimat punya klip di bahasa itu
+  (dari `voice-clips.json`, tidak tergantung suara menyala) dan `needsBeep` hanya benar bila `clipped` salah. Kalimat
+  berklip yang tidak sempat diputar diam. Cadangan biip tetap ada untuk kalimat baru tanpa klip.
+- **Suara menyala ketika kalimat masih muda.** `Dialogue.tick` mengevaluasi ulang suara kalimat yang belum bersuara
+  selama `VOICE.young` (1,2 dtk) sesudah muncul; klipnya mulai saat itu (`voiceAt`) dan gelembung menunggu klip dihitung
+  dari saat itu. Sesi dan pemandu `/canting/` memutar klip bila frame bersuara datang dalam `VOICE.young` (dulu 400 ms).
+  Antrean "pending" di `audioStatus` tidak perlu: status suara hanya terbit bersama mesin audio, jadi suara menyala dan
+  mesin siap selalu satu peristiwa.
+- **"Aku nggak tidur kok" selalu terdengar.** Dua sebab. (1) Ucapan bangun digilir tanpa melihat keadaan, jadi bangun
+  kedua kalinya mendapat `wake.1`. Kini `MascotBehavior.onSpeech(line, variant)`: dibangunkan saat mengantuk = `wake.0`,
+  saat tidur = `wake.1` ("Hoaam... sudah pagi, ya?"). (2) Klip reaksi baru diminta saat diucapkan, dan di 4G HP bisa tiba
+  lebih lambat dari `VOICE_LATE` lalu dibuang diam-diam. `createReactionPreload` (`voice.ts`): begitu suara menyala dan
+  Clawd tampil, semua klip reaksi satu bahasa (±22, ±600 KB) diunduh di latar, sekali per bahasa dan per varian sentuh;
+  `/canting/` memanaskan ke-14 klipnya dengan cara yang sama. `VOICE_LATE` tidak diubah.
+- **Fase mengantuk.** Dulu "sleepy" berwajah mata tertutup dan huruf z, jadi tampak langsung tidur. `MASCOT.sleepyAfter`
+  4,5 dtk dan `sleepAfter` 20 dtk. Mengantuk (tanpa ucapan, tanpa z): menguap sekali (`doze.ts`: mulut terbuka ±1 dtk,
+  mata terpejam, badan memanjang, lengan terangkat), lalu kelopak berat turun pelan 2,4 dtk (makin cepat menjelang tutup)
+  dan menyentak setengah terbuka lagi, badan menunduk ±11° bersamaan dan tersentak naik melewati tegak; ayunan melambat.
+  Tidur: Clawd mengucap kalimat istirahat saat jatuh tidur (`onRest` pindah ke sana), lalu rupa tidur yang lama dan "Z z".
+  Marah yang reda dihitung kejadian (hitungan diam mulai lagi), supaya Clawd tidak langsung mengantuk sesudah "Hmph.
+  Kumaafkan, deh.".
+- **Satu jam, dua gambar.** `dozeAt(u)` menggerakkan mata (`open`), mulut (`mouth`), dan badan (`pose.ts`, gerak baru
+  `doze`) serempak, lewat `Motor` yang dipakai film 3D dan 2,5D. Mata mengantuk = kotak berkelopak berat
+  (`EYE_BOX.sleepy`, menggantikan garis kantuk lama), mulut = elips (`MOUTH` di `kit-face.ts`; SVG `cf-mouth` di 2,5D,
+  jaring bola di `claude-batch.ts` untuk 3D). Calm/gerak dikurangi: mata setengah terbuka yang diam, tanpa siklus dan
+  tanpa menguap. Kantuk tidak muncul selama memandu; Clawd yang bicara, gulir, geser, dan ketuk tetap membangunkan; tab
+  tersembunyi membekukan jam.

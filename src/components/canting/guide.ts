@@ -6,14 +6,14 @@
  * - Tempat: di samping kain, di atas panel alat (`place`), sedikit bergeser mengikuti pandang (parallax, aturan host
  *   13 Nov); badan ikut memutar.
  * - Calm dan gerak dikurangi: pose diam, kalimat langsung utuh.
- * - Kalimat baru tanpa klip suara: gelembung saja.
+ * - Kalimat tanpa klip suara: gelembung saja (tanpa biip). Klip diunduh di latar begitu suara menyala.
  */
 import { createBubble } from "@/components/mascot/bubble";
 import { createFlatClawd } from "@/components/mascot/flat";
 import { stepLook } from "@/components/film/look";
 import { audioStatus } from "@/engine/audio/status";
 import { Dialogue, type Utterance } from "@/engine/mascot/dialogue";
-import { clipMs, clipUrl } from "@/engine/mascot/voice";
+import { clipMs, clipUrl, VOICE } from "@/engine/mascot/voice";
 import type { Mood } from "@/engine/mascot/face";
 import { Motor } from "@/engine/mascot/motor";
 import type { Motion } from "@/engine/mascot/pose";
@@ -51,10 +51,14 @@ export function createCantingGuide(
 ): CantingGuide {
   let lang = opts.lang;
   // suara Clawd (klip ElevenLabs per bahasa): kalimat ditahan sampai klipnya selesai; tanpa suara, seperti sebelumnya
-  const dialogue = new Dialogue((u) => (u.clip && audioStatus.voiceOn() ? clipMs(lang, u.clip()) : null));
+  const dialogue = new Dialogue(
+    (u) => (u.clip && audioStatus.voiceOn() ? clipMs(lang, u.clip()) : null),
+    (u) => !!u.clip && clipMs(lang, u.clip()) !== null,
+  );
   /** Kalimat bersuara yang sedang diputar: kunci + klip + bahasa + saat muncul. */
   let voiced = "";
-  const VOICE_START = 400;
+  /** Bahasa yang klipnya sudah diunduh di latar (supaya klip tidak terlambat dan terbuang di HP). */
+  let preloaded = "";
   const motor = new Motor();
   const said = new Map<string, number>();
   let mood: Mood = "neutral";
@@ -106,7 +110,11 @@ export function createCantingGuide(
     if (voiceKey !== voiced) {
       if (voiced) audioStatus.hush();
       voiced = voiceKey;
-      if (speech?.voice && speech.voicing && ts - speech.since <= VOICE_START) audioStatus.voice(clipUrl(lang, speech.voice));
+      if (speech?.voice && speech.voicing && ts - speech.since <= VOICE.young) audioStatus.voice(clipUrl(lang, speech.voice));
+    }
+    if (audioStatus.voiceOn() && preloaded !== lang) {
+      preloaded = lang;
+      audioStatus.prepareVoice((Object.keys(ACT) as ClawdKey[]).filter((k) => clipMs(lang, k) !== null).map((k) => clipUrl(lang, k)));
     }
     // gerak sekali jalan kembali melayang; selagi bicara: gerak bicara
     const m = motor.update({
@@ -119,7 +127,7 @@ export function createCantingGuide(
       base: [pos.x / size, -pos.y / size, 0],
       yaw,
     });
-    clawd.render({ x: pos.x, y: pos.y, size, pose: m.pose, lift: m.lift, stretch: m.stretch, shearX: m.shearX, shearZ: m.shearZ, arms: m.arms, legs: m.legs, yaw, pitch: 0.1 - look.y * 0.12, expression: m.expression, open: m.open });
+    clawd.render({ x: pos.x, y: pos.y, size, pose: m.pose, lift: m.lift, stretch: m.stretch, shearX: m.shearX, shearZ: m.shearZ, arms: m.arms, legs: m.legs, yaw, pitch: 0.1 - look.y * 0.12, expression: m.expression, open: m.open, mouth: m.mouth });
     const headY = pos.y - size * (0.5 + m.lift) - size * 0.22;
     bubble.render(speech, { left: pos.x - size * 0.8, right: pos.x + size * 0.8, top: headY, bottom: pos.y + size * 0.8 }, "above");
   };
