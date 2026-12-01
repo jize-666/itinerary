@@ -1,12 +1,14 @@
 """Build the film's little-endian metre grid from the original Skadi/SRTM tile.
 
 Usage: python3 scripts/stage/lawu-dem.py [--source /path/to/S08E111.hgt.gz]
+Writes public/stage/lawu/relief.lwz (packed by scripts/stage/lawu-pack.py).
 No application/network dependency. Only the explicit offline build accesses S3.
 """
 import argparse
 import array
 import gzip
 import hashlib
+import importlib.util
 from pathlib import Path
 import struct
 import sys
@@ -36,7 +38,10 @@ assert min(crop)>0 and max(crop)>3100
 if sys.byteorder != "little":
     crop.byteswap()
 header = struct.pack("<4sHHddd", b"LWH1", cols, rows, -7-r0/3600, 111+c0/3600, 1/3600)
-path = ROOT / "public/stage/lawu/relief.bin"
-path.parent.mkdir(exist_ok=True, parents=True)
-path.write_bytes(header + crop.tobytes())
-print(f"{cols} × {rows}, {path.stat().st_size} bytes, SHA256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
+raw = header + crop.tobytes()
+print(f"{cols} × {rows}, {len(raw)} bytes, SHA256 {hashlib.sha256(raw).hexdigest()}")
+# The site ships only the packed, lossless form (relief.lwz); lawu-pack.py verifies it decodes to these bytes.
+spec = importlib.util.spec_from_file_location("lawu_pack", Path(__file__).with_name("lawu-pack.py"))
+pack = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pack)
+pack.write(raw)

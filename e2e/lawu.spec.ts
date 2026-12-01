@@ -96,8 +96,26 @@ test("pixel wheel holds the actual camera at partial travel and can return to th
   await expect(f).not.toHaveAttribute("data-moving", "", stateWait);
   await expect(f).toHaveAttribute("data-slide", "day-2/kemuning-sunrise");
 });
+test("deep link builds the world in a worker, fetches the packed DEM once and the gunungan textures only afterwards", async ({ page }) => {
+  const workers: string[] = [],
+    order: string[] = [];
+  page.on("worker", (w) => workers.push(w.url()));
+  page.on("response", (r) => {
+    const u = r.url();
+    if (u.includes("/stage/lawu/relief.lwz")) order.push("relief");
+    if (u.includes("/film/gunungan/")) order.push("kayon");
+  });
+  const f = await prep(page);
+  await page.goto("/film/?stage=lite#day-2");
+  await expect(f).toHaveAttribute("data-world-ready", "lawu", { timeout: 35000 });
+  await expect(f).toHaveAttribute("data-relief", "dem");
+  expect(workers.some((u) => u.includes("turbopack-worker"))).toBe(true);
+  expect(order.filter((n) => n === "relief")).toHaveLength(1);
+  // no gunungan texture is requested before the relief has arrived
+  expect(order.indexOf("kayon") === -1 || order.indexOf("kayon") > order.indexOf("relief")).toBe(true);
+});
 test("unavailable DEM keeps mountain, lights and cards accessible", async ({ page }) => {
-  await page.route("**/stage/lawu/relief.bin", (r) => r.abort("failed"));
+  await page.route("**/stage/lawu/relief.lwz", (r) => r.abort("failed"));
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const f = await prep(page);
@@ -121,7 +139,7 @@ for (const mode of ["static", "calm", "reduced", "no-webgl"])
       });
     let requests = 0;
     page.on("request", (r) => {
-      if (r.url().includes("/stage/lawu/relief.bin")) requests++;
+      if (r.url().includes("/stage/lawu/relief.lwz")) requests++;
     });
     await prep(page);
     await page.goto(`/film/?stage=${mode === "static" ? "static" : "lite"}#day-2`);

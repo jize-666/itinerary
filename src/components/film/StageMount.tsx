@@ -86,9 +86,11 @@ export function StageMount({ film, probe, root, calm, pass = null, onPhase, onIn
     onIntent?.(wanted);
   }, [wanted, onIntent]);
 
-  // gunungan pembuka menunggu teksturnya: diunduh bersamaan dengan bundle 3D, bukan sesudahnya
+  // gunungan pembuka menunggu teksturnya: diunduh bersamaan dengan bundle 3D, bukan sesudahnya. Hanya bila film dibuka
+  // di slide pertama: di tautan langsung ke slide lain gerbangnya tak dipakai, dan `runtime` memuat teksturnya sesudah
+  // dunia bab tujuan selesai (supaya tidak berebut bandwidth dengannya).
   useEffect(() => {
-    if (wanted && film.slides[probe().from]?.theme !== "lawu") prefetchKayon(choice.tier !== "lite");
+    if (wanted && probe().from === 0) prefetchKayon(choice.tier !== "lite");
   }, [wanted, choice.tier, film, probe]);
 
   // On a Day 2 deep link, the local relief and its shader code can travel alongside the shared stage.
@@ -100,7 +102,7 @@ export function StageMount({ film, probe, root, calm, pass = null, onPhase, onIn
     link.as = "fetch";
     link.fetchPriority = "high";
     link.crossOrigin = "anonymous";
-    link.href = "/stage/lawu/relief.bin";
+    link.href = "/stage/lawu/relief.lwz";
     document.head.append(link);
     void import("./stage3d/lawu/world").catch(() => {});
     return () => link.remove();

@@ -52,13 +52,19 @@ export function horizon(g: Ground, azimuth: number, site: Site = SITE.tea) {
   }
   return angle;
 }
-export function makeHorizon(g: Ground) {
-  const h = Array.from({ length: 121 }, (_, i) => horizon(g, 50 + i * 0.5));
+/** 121 sampel cakrawala (50°–110°, tiap 0,5°): satu-satunya bagian peta yang dibutuhkan `makeProfile`. */
+export function horizonSamples(g: Ground) {
+  return Float64Array.from({ length: 121 }, (_, i) => horizon(g, 50 + i * 0.5));
+}
+export function makeProfile(h: ArrayLike<number>) {
   return (az: number) => {
     const u = clamp((az - 50) * 2, 0, h.length - 1),
       i = Math.min(h.length - 2, Math.floor(u));
     return mix(h[i]!, h[i + 1]!, u - i);
   };
+}
+export function makeHorizon(g: Ground) {
+  return makeProfile(horizonSamples(g));
 }
 export function firstLight(profile: (az: number) => number) {
   let a = 310,
