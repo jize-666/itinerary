@@ -790,6 +790,22 @@
       "sent": "2026-12-01",
       "drive": null,
       "driveId": null
+    },
+    {
+      "name": "kantuk-en-hp916.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/kantuk-en-hp916.mp4",
+      "size": 9881108,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
+    },
+    {
+      "name": "kantuk-en-desktop.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/kantuk-en-desktop.mp4",
+      "size": 8997066,
+      "sent": "2026-12-01",
+      "drive": null,
+      "driveId": null
     }
   ]
 }
