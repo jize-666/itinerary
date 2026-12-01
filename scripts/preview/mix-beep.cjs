@@ -18,7 +18,7 @@ const SR = 48000;
   const [video, log, out] = process.argv.slice(2);
   if (!video || !log || !out) throw new Error('pemakaian: mix-beep.cjs <video.mp4> <biip.json> <keluaran.mp4>');
   const repo = path.resolve(__dirname, '../..');
-  const { events } = JSON.parse(fs.readFileSync(log, 'utf8'));
+  const events = JSON.parse(fs.readFileSync(log, 'utf8')).events.filter((e) => e.tone); // peristiwa klip suara untuk mix-voice.py
   const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type', '-of', 'json', video], { encoding: 'utf8' });
   const info = JSON.parse(probe.stdout);
   const dur = parseFloat(info.format.duration);

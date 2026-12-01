@@ -24,8 +24,12 @@ export type AudioControl = {
   playSfx(name: ClickSound | SceneSound, opts: { gain?: number; delay?: number; duck?: boolean }): unknown;
   /** Unduh dan urai lebih dulu, supaya bunyi pertama tidak terlambat. */
   preload(name: SceneSound): void;
-  /** "Biip" Clawd: satu bunyi pendek untuk satu kata di gelembung. */
+  /** "Biip" Clawd: satu bunyi pendek untuk satu kata di gelembung (kalimat tanpa klip suara). */
   playBeep(tone: BeepTone): void;
+  /** Suara Clawd: satu klip pada satu waktu (klip baru menghentikan yang lama). */
+  playVoice(url: string): unknown;
+  stopVoice(): void;
+  preloadVoice(urls: readonly string[]): void;
 };
 
 /** Sama dengan CLICK_LEVEL di catalog.ts (disalin supaya modul ini tetap tanpa kode mesin). */
@@ -49,6 +53,8 @@ function loadEngine(): Promise<AudioControl> {
   loading.catch(() => (loading = null)); // luring: coba lagi nanti
   return loading;
 }
+
+const previewHook = () => (globalThis as { __clawdVoice?: (e: { type: "start" | "hush"; url?: string }) => void }).__clawdVoice;
 
 export const audioStatus = {
   get: () => state,
@@ -93,6 +99,21 @@ export const audioStatus = {
   /** Lakon sudah dimulai, suara menyala, dan mesin audio sudah dimuat (bunyi prosedural boleh dibangkitkan). */
   environment: () => state.started && state.enabled ? control?.environment?.() ?? null : null,
   voiceOn: () => state.started && state.enabled && control !== null,
+  /** Putar suara Clawd untuk satu kalimat (menghentikan yang sebelumnya). Pada rekaman pratinjau, `__clawdVoice` ikut tahu. */
+  voice(url: string) {
+    if (!state.started || !state.enabled) return;
+    void control?.playVoice(url);
+    previewHook()?.({ type: "start", url });
+  },
+  /** Hentikan suara Clawd. */
+  hush() {
+    control?.stopVoice();
+    previewHook()?.({ type: "hush" });
+  },
+  /** Unduh klip suara Clawd lebih dulu. Hening → tidak mengunduh apa pun. */
+  prepareVoice(urls: readonly string[]) {
+    if (state.started && state.enabled) control?.preloadVoice(urls);
+  },
   /** Satu "biip" Clawd. Hening → tidak berbunyi. Pada rekaman pratinjau, `__clawdBeep` ikut menerima nadanya. */
   beep(tone: BeepTone) {
     if (!state.started || !state.enabled) return;

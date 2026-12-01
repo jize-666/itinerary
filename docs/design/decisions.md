@@ -862,3 +862,34 @@ Semua perubahan tidak mengubah piksel kain; yang dibuang hanya kerja yang hasiln
 - Dari film atau Today, tirai butuh 0,8 dtk untuk menutup sebelum rute berganti. Waktu itu dulu menganggur; kini `diorama/warm.ts` (dipicu `Curtain.tsx` untuk rute berat) membuat renderer WebGL dengan parameter dan setelan yang sama dengan kanvas maket (ACES, sRGB, bayangan PCF, rasio piksel tier), membangun `makeArtwork()`, mengompilasi programnya (`compileAsync`), dan menggambar satu bingkai kecil supaya program kedalaman dan peta bayangan ikut siap. Animasi tirai berupa CSS transform, jadi kerja ini tidak membuatnya patah.
 - `Viewer` mengambil hasilnya sekali lewat factory `gl` R3F: kanvas R3F yang masih kosong diganti kanvas renderer hangat (event R3F tersambung ke div pembungkus, input maket ke `gl.domElement`), dan controller memakai adegan jadi serta melewati penggambaran ulang peta bayangan bila ukurannya cocok. Kalau ada yang gagal, maket kembali ke cara lama. Tak diambil 15 dtk: dibuang. Muat langsung `/diorama/` tidak berubah.
 - Diukur di renderer perangkat lunak (HP, film 2,5D → maket): klik sampai tirai terbuka penuh 3,25–3,42 → 2,5 dtk; tirai tertahan ±0,75 dtk (dulu ±1,5–1,7). Kualitas (resolusi, bayangan, antialias) tidak berubah.
+
+## Suara Clawd ElevenLabs (1 Des)
+
+Permintaan host 1 Des: "pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)" dan
+"kasih ekspresi suara nya juga contoh; jangan sentuh aku [angry]". Biip prosedural (26 Nov) tetap ada, tetapi hanya
+sebagai cadangan.
+
+- **Suara dan model.** Semua kalimat Clawd (63 klip: 49 film + 14 `/canting/`) direkam di ElevenLabs `eleven_v4`.
+  Indonesia: Damayanti (`DrldqYsaKOiBNak7yH5o`). Inggris: Ayla (`b8JMPeNuVrqqWExQc8e9`), pilihan Claude karena ceria dan
+  ekspresif. Bahasa mengikuti sakelar EN/ID; varian layar sentuh memakai klip `<kunci>.touch`.
+- **Ekspresi.** Naskah di `scripts/audio/clawd-script.json` memakai tag v4 di depan kata yang diwarnainya: `[angry]`,
+  `[shouting]`, `[happy]`, `[excited]`, `[warmly]`, `[softly]`, `[curious]`, `[sarcastic]`, `[tired]`, `[yawns]`,
+  `[sighs]`, `[giggles]`, `[laughs]`, `[gasps]`. Simbol diucapkan ("kontrol plus gulir"). Tag tidak terbaca sebagai kata
+  (diperiksa lewat transkripsi Whisper lokal, kata 90% cocok; selisih sisanya salah dengar nama Jawa dan tawa).
+- **Berkas.** `public/audio/clawd/<id|en>/<kunci>.mp3` (mono 44,1 kHz, ±-16 LUFS, 64 kbps, hening dipangkas ke 40 ms,
+  total 3,6 MB) dan `src/engine/mascot/voice-clips.json` (lama tiap klip, ms), dibuat
+  `pnpm -s exec tsx scripts/audio/clawd-voice.ts build <folder-mentah>` (`list`, `script`, `check` juga ada).
+- **Pemutar.** `engine/mascot/voice.ts` (nama, URL, lama, `VOICE`), `dialogue.ts` (gelembung menunggu klip + `VOICE.tail`),
+  `clawd.ts` (unduh dulu), `components/mascot/session.ts` (film 3D dan 2,5D) dan `components/canting/guide.ts`
+  (`/canting/`) memutar klip saat kalimat muncul dan menghentikannya saat kalimat dilewati, dipotong, atau bahasa
+  diganti. `AudioEngine.playVoice`: satu klip pada satu waktu lewat bus efek, gendhing diturunkan ke `VOICE_DUCK`
+  selama Clawd bicara, klip yang siap lebih dari `VOICE_LATE` (0,6 dtk) terlambat dibuang. Ikut sakelar suara, Calm, dan
+  mute persis seperti biip.
+- **Cadangan.** Kalimat tanpa klip di bahasa itu (atau klip yang terlambat) dibiipkan sesi seperti sebelumnya.
+- **Pratinjau bersuara.** `record-film.cjs` dengan `BEEP=<json>` mencatat klip (`__clawdVoice`, nama `<lang>/<klip>`) dan
+  biip; `mix-voice.py <repo> <video> <json> <keluaran>` menaruh klipnya (dan mencampur audio yang sudah ada di video,
+  mis. dari `mix-beep.cjs`).
+- **Merekam ulang.** Ubah teks bertag di naskah, buat klipnya di ElevenLabs (satu panggilan per klip, jangan diulang
+  tanpa alasan karena memakai kredit), simpan MP3 mentah ke `<folder-mentah>/<lang>/<kunci>.mp3`, jalankan `build` lalu
+  `check`. Dua klip direkam ulang sekali: `intro.3` EN ("Click on me, anytime", sebelumnya terdengar "Flick me") dan
+  `clawd.soga` EN (ditulis "So-gah" karena terdengar "soak up"), naskahnya diubah sesuai.

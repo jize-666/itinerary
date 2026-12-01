@@ -150,7 +150,7 @@ describe("pembangkit biip", () => {
 });
 
 describe("audioStatus.beep", () => {
-  const control = { setEnabled: vi.fn(), playSfx: vi.fn(), preload: vi.fn(), playBeep: vi.fn() } satisfies AudioControl;
+  const control = { setEnabled: vi.fn(), playSfx: vi.fn(), preload: vi.fn(), playBeep: vi.fn(), playVoice: vi.fn(), stopVoice: vi.fn(), preloadVoice: vi.fn() } satisfies AudioControl;
   const tone: BeepTone = { freq: 700, glide: 0, dur: 0.07, wave: "square", gain: 0.2 };
   afterEach(() => {
     vi.clearAllMocks();

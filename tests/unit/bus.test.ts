@@ -88,7 +88,7 @@ describe("bus panggung (DOM → panggung 3D)", () => {
 });
 
 describe("bunyi adegan (audioStatus.scene)", () => {
-  const control = { setEnabled: vi.fn(), playSfx: vi.fn(), preload: vi.fn(), playBeep: vi.fn() } satisfies AudioControl;
+  const control = { setEnabled: vi.fn(), playSfx: vi.fn(), preload: vi.fn(), playBeep: vi.fn(), playVoice: vi.fn(), stopVoice: vi.fn(), preloadVoice: vi.fn() } satisfies AudioControl;
   afterEach(() => {
     vi.clearAllMocks();
     audioStatus.publish({ started: false, enabled: false }, control);
