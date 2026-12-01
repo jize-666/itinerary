@@ -28,6 +28,25 @@ Tafsir Claude (butir 8):
 - Emosi per kalimat (tenang, senang, marah, terkejut, mengantuk) dipertahankan seperti klip lama 17 Nov.
 - Pemutar klip lama (dihapus 26 Nov) dipulihkan dari riwayat git dan disesuaikan untuk dua bahasa. Biip tetap jadi cadangan untuk kalimat yang belum punya klip.
 - Dikerjakan sesudah butir 5–7, di PR yang sama kecuali host minta dipisah.
+**13.1 Lereng Lawu — SELESAI 1 Des** (Sonnet mengerjakan A–C, Opus meninjau, mengukur, dan menambah D):
+1. Selesai:
+   - A. `relief.bin` (1.016.386 B, tidak dikompres Vercel karena `application/octet-stream`) diganti `relief.lwz` 269.406 B: prediktor bidang + zigzag + deflate-raw, tanpa kehilangan (dibuka lagi persis ke byte lama, SHA-256 terkunci diuji). Dekoder `engine/stage/lawu/pack.ts` (DecompressionStream, cadangan fflate). Penyandi `scripts/stage/lawu-pack.py`.
+   - B. Dunia Lawu dibangun sebagai data murni (`lawu/scene.ts`) di worker modul (`build.worker.ts`); thread utama hanya membungkus array jadi objek three, lalu `compileAsync`. Jumlah segitiga dan checksum atribut identik dengan kode lama (High 558.970).
+   - C. Tekstur gunungan (±1,7 MB) tidak lagi diunduh di tautan langsung sebelum dunia bab selesai (dulu berebut bandwidth dengan relief).
+   - D. Worker dibuat sebelum relief tiba, dan di tautan langsung Hari 2 StageMount memulai pembangunan (`prefetchWorld`) sebelum bundle panggung dan bingkai pertamanya. Temuan pengukuran: memulai worker butuh thread utama; dulu worker dibuat di bingkai pertama panggung saat thread utama sibuk kompilasi shader, sehingga baru berjalan di detik ±5.
+2. Hasil ukur (4G tiruan 10 Mbit/s 100 ms, cache kosong, server gzip seperti Vercel, renderer perangkat lunak, HP 360×640): relief tiba 1,4 dtk (dulu 3,0); data dunia selesai di worker ±2,6 dtk; `data-world-ready` 4,7–4,9 dtk (dulu 4,6–5,4). Angka siap di container tertahan satu tugas panjang ±2 dtk kompilasi shader panggung bersama di SwiftShader; di HP asli itu jauh lebih pendek, jadi siap seharusnya ±2,5–3 dtk. Bangun dunia murni di Node 130–250 ms. Tes: unit `lawu` + `lawu-build` lulus; e2e `lawu.spec` 19/20 lulus bersamaan dua proyek, yang gagal (iPhone, panah tidak pindah slide dalam 35 dtk saat dua browser 3D berebut CPU) lulus saat diulang sendiri (1,2 mnt). Belum diukur di iPhone asli.
+3. Berikutnya: 13.2 maket (Sonnet), 13.4 suara (Sonnet) berjalan.
+
+**13.3 Ngebatik — SELESAI 1 Des** (Opus):
+1. Selesai (`canting/wax.ts`, `studio.ts`, hasil piksel tidak berubah):
+   - kain belum dicelup: DYE_FS selalu menulis (0,0,0,1), jadi pewarnaan ulang 4 MP tidak lagi dijalankan tiap frame saat malam bertambah;
+   - sesudah dicelup (mbironi): pewarnaan ulang hanya di kotak dab baru (scissor);
+   - dab baru dan pendinginan malam dalam satu lintasan ke target malam (dulu dua);
+   - titik sentuh = perpotongan sinar dengan bidang kain datar, bukan raycast ke 11.520 segitiga per sampel pointer; kotak kanvas disimpan (tidak memaksa tata letak tiap sampel).
+2. Hasil ukur (renderer perangkat lunak, desktop 1280×800, satu goresan panjang 120 langkah): frame median saat menggores 466/433 ms → 100/100 ms (sama dengan diam); goresan yang sama selesai 75–79 dtk (dulu 246–252 dtk). E2E `canting` + `canting-links` 18 lulus, 8 dilewati sesuai proyek. Belum diuji di iPhone asli.
+3. Berikutnya: video pratinjau ngebatik di penutupan.
+
+- **Tambahan host, kata demi kata:** "tambahan: kasih ekspresi suara nya juga contoh; jangan sentuh aku [angry]". Tafsir: tiap kalimat diberi tag ekspresi suara ElevenLabs (audio tag seperti `[angry]`, `[laughs]`, `[whispers]`, `[sighs]`, `[excited]`) sesuai emosi dan isi kalimatnya, supaya nadanya sungguh berubah, bukan hanya teks. Tag hanya dipakai saat membuat klip; teks di gelembung tetap tanpa tag.
 
 ### Permintaan host 27 Nov (di luar urutan): paket maskot Clawd dalam zip — SELESAI 27 NOV, ZIP DIKIRIM
 
