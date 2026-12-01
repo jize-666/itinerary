@@ -5,6 +5,20 @@ Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
+### Permintaan host 1 Des: beban Lereng Lawu, loading maket, dan "ngebatik" patah-patah — SEDANG DIKERJAKAN
+
+**Kata host, kata demi kata** (menjawab daftar sisa pekerjaan): "1-2 anggap udah selesai. 3. nyusul 4. selesai, biar begitu 5.lereng lawu dan dunia lawu, kerjakan 6.lanjut ke fase loading diorama, masih terlalu lama 7. optimalkan "ngebatik" gw nyoba ngebatik/nggambar kemarin masih aga patah patah".
+
+Tafsir Claude atas daftar yang dijawab:
+- **1–2 dianggap selesai:** uji di perangkat nyata (iPhone, tablet Samsung, MacBook) dan pertanyaan desain lama (kaki Clawd di gallery, api naga gong judul, `GRADE_STRENGTH`, 2,5D di slide selain gallery). Tidak dikerjakan lagi kecuali host memintanya.
+- **3 menyusul:** sisa Jize Zone (URL login Supabase, hapus `quick-processor`/`jz-diag`, hook di container baru, sisa PRD).
+- **4 selesai:** zip maskot Clawd diterima apa adanya.
+- **5. Lereng Lawu:** (a) siap ≤ 5 dtk saat dibuka langsung di 4G (sekarang 8,8–10,8 dtk tanpa gzip); (b) dunia Lawu tidak lagi dibangun sekaligus di main thread (±130–300 ms di akhir Hari 1).
+- **6. Loading maket (`/diorama/`) dipersingkat:** waktu dari klik sampai maket tampil masih terlalu lama, walau tirainya sudah tidak patah (PR #28).
+- **7. "Ngebatik" di `/canting/` dihaluskan:** menggambar dengan jari/mouse masih agak patah-patah. Diukur dulu (frame panjang saat menggores), lalu sumbernya diperbaiki tanpa menurunkan kualitas (aturan host 12 Nov).
+
+Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
+
 ### Permintaan host 27 Nov (di luar urutan): paket maskot Clawd dalam zip — SELESAI 27 NOV, ZIP DIKIRIM
 
 **Kata host, kata demi kata:** "kasih gw maskot clawd nya, lengkap dengan gerak, design nya. zip".

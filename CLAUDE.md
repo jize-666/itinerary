@@ -185,6 +185,11 @@ Aturan tambahan dari host (12 Nov, sesudah Tugas 5):
 
   Rinciannya: `docs/design/decisions.md` bagian "Tier kualitas hanya High dan Ultra" dan "Masuk maket tanpa patah", `HANDOFF.md` bagian 0. Video masuk maket desktop + HP dikirim 27 Nov. Sisa: uji host di iPhone dan tablet Samsung (ketajaman, fps, transisi maket).
 
+- [ ] **13. Beban dan kehalusan (permintaan host 1 Des: "5.lereng lawu dan dunia lawu, kerjakan 6.lanjut ke fase loading diorama, masih terlalu lama 7. optimalkan "ngebatik" gw nyoba ngebatik/nggambar kemarin masih aga patah patah").** Sisa uji perangkat dan pertanyaan desain lama dianggap selesai oleh host; Jize Zone menyusul. Rincian: `HANDOFF.md` bagian 0.
+  - [ ] **13.1 Lereng Lawu:** siap ≤ 5 dtk di 4G saat dibuka langsung; dunia Lawu tidak dibangun sekaligus di main thread.
+  - [ ] **13.2 Loading maket** dipersingkat.
+  - [ ] **13.3 Ngebatik di `/canting/`** tanpa patah saat menggores.
+
 Panduan merge untuk host ada di `HANDOFF.md` bagian 5.
 
 Sesudah daftar ini habis, tanya host sebelum lanjut.
