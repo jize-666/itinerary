@@ -142,7 +142,8 @@ test("empty bowl: Tembok strokes drain the wax, the hint shows, dipping refills"
   await expect(root(page)).toHaveAttribute("data-tool", "tembok");
   for (let n = 0; n < 40 && ((await dbg(page))?.malam ?? 1) > 0.001; n++) await drag(page, 2);
   await expect.poll(async () => (await dbg(page))?.malam ?? 1, { timeout: 20_000 }).toBeLessThanOrEqual(0.02);
-  await expect(page.getByRole("status").filter({ hasText: "The bowl is empty" })).toBeVisible({ timeout: 20_000 });
+  // petunjuk di panel alat; gelembung Clawd boleh mengucapkan kalimat yang sama di wilayah statusnya sendiri
+  await expect(page.getByRole("region", { name: "Canting tools" }).getByRole("status").filter({ hasText: "The bowl is empty" })).toBeVisible({ timeout: 20_000 });
   await btn(page, /^Dip in the pan/, false).click();
   await expect.poll(async () => (await dbg(page))?.malam ?? 0, { timeout: 10_000 }).toBeGreaterThan(0.9);
 });
