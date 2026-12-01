@@ -189,6 +189,7 @@ Aturan tambahan dari host (12 Nov, sesudah Tugas 5):
   - [ ] **13.1 Lereng Lawu:** siap ≤ 5 dtk di 4G saat dibuka langsung; dunia Lawu tidak dibangun sekaligus di main thread.
   - [ ] **13.2 Loading maket** dipersingkat.
   - [ ] **13.3 Ngebatik di `/canting/`** tanpa patah saat menggores.
+  - [ ] **13.4 Suara Clawd ElevenLabs** (host 1 Des: "ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)"): semua kalimat ID dengan Damayanti (Eleven v4), EN dengan suara pilihan Claude; biip jadi cadangan.
 
 Panduan merge untuk host ada di `HANDOFF.md` bagian 5.
 

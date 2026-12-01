@@ -19,6 +19,16 @@ Tafsir Claude atas daftar yang dijawab:
 
 Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
 
+**Tambahan host di tengah pekerjaan (1 Des), kata demi kata:** "sama satu lagi, aku udah berlangganan di elevenlabs, kamu bisa ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)".
+
+Tafsir Claude (butir 8):
+- Biip Clawd (26 Nov) diganti suara ElevenLabs untuk **semua** kalimat Clawd, di film 3D, film 2,5D, `/canting/`, dan maket.
+- Kalimat Indonesia memakai suara **Damayanti** dengan model v4 (Eleven v4) dari akun ElevenLabs host.
+- Kalimat Inggris boleh memakai suara lain pilihan Claude ("beda VO gapapa"); dipilih dari daftar suara akun host, karakter perempuan yang cocok dengan Clawd.
+- Emosi per kalimat (tenang, senang, marah, terkejut, mengantuk) dipertahankan seperti klip lama 17 Nov.
+- Pemutar klip lama (dihapus 26 Nov) dipulihkan dari riwayat git dan disesuaikan untuk dua bahasa. Biip tetap jadi cadangan untuk kalimat yang belum punya klip.
+- Dikerjakan sesudah butir 5–7, di PR yang sama kecuali host minta dipisah.
+
 ### Permintaan host 27 Nov (di luar urutan): paket maskot Clawd dalam zip — SELESAI 27 NOV, ZIP DIKIRIM
 
 **Kata host, kata demi kata:** "kasih gw maskot clawd nya, lengkap dengan gerak, design nya. zip".
