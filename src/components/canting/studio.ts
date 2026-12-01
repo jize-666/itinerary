@@ -18,15 +18,18 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  Matrix4,
   Mesh,
   MeshStandardMaterial,
   NoToneMapping,
   OrthographicCamera,
   PerspectiveCamera,
+  Plane,
   PlaneGeometry,
   Points,
   PointsMaterial,
   Quaternion,
+  Ray,
   Raycaster,
   RGBAFormat,
   Scene,
@@ -303,19 +306,34 @@ export function createStudio(canvas: HTMLCanvasElement, root: HTMLElement, opts:
   let stillFrames = 0;
   let lastPointerAt = -1e9;
   let touchMode = false;
+  // Kotak kanvas disimpan (diperbarui saat ukuran berubah atau halaman bergulir): membacanya di tiap sampel pointer
+  // memaksa browser menghitung tata letak setiap kali React baru mengubah DOM.
+  let rect: DOMRect | null = null;
+  const dropRect = () => (rect = null);
+  window.addEventListener("resize", dropRect);
+  window.addEventListener("scroll", dropRect, { capture: true, passive: true });
   const castAt = (cx: number, cy: number) => {
-    const r = canvas.getBoundingClientRect();
+    const r = (rect ??= canvas.getBoundingClientRect());
     ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
   };
+  // Kain = PlaneGeometry datar di z = 0 ruang lokalnya (lekuk dan genangan hanya di shader), jadi titik sentuhnya
+  // cukup perpotongan sinar dengan bidang itu: hasil dan uv sama dengan raycast ke 11.520 segitiganya, tanpa
+  // menguji semuanya di setiap sampel pointer (beberapa kali per frame saat menggores).
+  const clothPlane = new Plane(new Vector3(0, 0, 1), 0);
+  const toLocal = new Matrix4();
+  const localRay = new Ray();
+  const localHit = new Vector3();
   const clothHit = (cx: number, cy: number) => {
     castAt(cx, cy);
-    const i = ray.intersectObject(cloth, false)[0];
-    if (!i || !i.uv) return false;
+    cloth.updateWorldMatrix(true, false);
+    localRay.copy(ray.ray).applyMatrix4(toLocal.copy(cloth.matrixWorld).invert());
+    if (!localRay.intersectPlane(clothPlane, localHit)) return false;
+    if (Math.abs(localHit.x) > ASPECT / 2 || Math.abs(localHit.y) > 0.5) return false;
     hit.on = true;
-    hit.x = i.uv.x * ASPECT;
-    hit.y = 1 - i.uv.y;
-    hit.world.copy(i.point);
+    hit.x = (localHit.x / ASPECT + 0.5) * ASPECT;
+    hit.y = 1 - (localHit.y + 0.5);
+    hit.world.copy(localHit).applyMatrix4(cloth.matrixWorld);
     return true;
   };
   const panHit = (cx: number, cy: number) => {
@@ -940,6 +958,8 @@ export function createStudio(canvas: HTMLCanvasElement, root: HTMLElement, opts:
       observer.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
+      window.removeEventListener("resize", dropRect);
+      window.removeEventListener("scroll", dropRect, { capture: true });
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("pointerleave", onLeave);
