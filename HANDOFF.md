@@ -15,6 +15,7 @@ Tafsir Claude (dikerjakan dengan skill `systematic-debugging`: cari akar masalah
 - [ ] **C1. Klip "Eh! Aku nggak tidur kok!" / "Huh! I wasn't sleeping!" (`wake.0`) tidak terdengar** di EN maupun ID: klipnya ada di repo, jadi kemungkinan kalimat itu tidak pernah diucapkan, diucapkan saat klip tidak boleh diputar, atau nama klipnya tidak cocok.
 - [ ] **C2. Biip masih terdengar di beberapa kalimat**: cari kalimat mana yang jatuh ke biip (klip terlambat lebih dari batas mulai, kunci tanpa klip, atau jalur yang tidak memakai pemutar klip).
 - [ ] **C3. Fase mengantuk hilang, Clawd langsung tidur**: periksa urutan suasana diam (mengantuk → tidur) di otak Clawd.
+- [ ] **C4 (tambahan host, kata demi kata: "fase dari normal ke ngantuknya itu kelamaan, buat jadi 4-5 detik diam jadi ngantuk").** Diam 4–5 dtk → mengantuk (sekarang 30 dtk). Tidur tetap tahap terpisah sesudahnya, supaya fase mengantuk sungguh terlihat (C3).
 - [ ] **G1. Gong 3D hanya bisa dipukul sekali**: pukulan kedua (klik/tap/Enter) tidak berbunyi atau tidak bergerak; cari sebabnya di jalur pukulan gong 3D.
 - [ ] Tes (unit, e2e terdampak), HANDOFF, commit, PR, video pratinjau.
 
