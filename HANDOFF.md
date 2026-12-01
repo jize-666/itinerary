@@ -21,6 +21,11 @@ Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
 
 **Permintaan host di tengah pekerjaan (1 Des), kata demi kata:** "jangan lupa checklist per task di handoff". Tafsir: tiap tugas sesi ini punya daftar centang di sini, diperbarui begitu satu butir selesai (bukan hanya di akhir).
 
+**13.4 Suara Clawd ElevenLabs — KODE SELESAI 1 Des** (Opus menulis naskah bertag dan memilih suara EN; Sonnet membuat, memeriksa, dan memasang klip; Opus meninjau):
+1. Selesai: 126 klip (`public/audio/clawd/{id,en}/<kunci>.mp3`, 3,6 MB, mono 64 kbps, ±−16 LUFS, 1,2–8 dtk), ID suara Damayanti dan EN suara Ayla ("Bubbly, Cute & Expressive"), model `eleven_v4`, dengan tag ekspresi per kalimat (`scripts/audio/clawd-script.json`; contoh "[angry] Hei! Jangan dipencet terus!"). Pemutar `engine/mascot/voice.ts` + `voice-clips.json`: tiap gelembung di film 3D, 2,5D, dan `/canting/` memutar klip bahasanya (varian `.touch` di layar sentuh), gelembung menunggu klip selesai, gendhing merunduk, klip terlambat dilewati, ikut sakelar suara/Calm seperti biip; biip hanya untuk kalimat tanpa klip. Perekam pratinjau mencatat klip dan `mix-voice.py` mencampurnya.
+2. QA dan tes: transkripsi Whisper lokal semua klip (galat kata rata-rata ±10%, tidak ada tag yang terucap). Dua klip EN dibuat ulang sekali: `intro.3` (terdengar "Flick me") dan `clawd.soga` (terdengar "Soak up brown"; kini dieja "So-gah"). Kredit ±2.100 untuk 44 klip EN lanjutan + 2 ulang; klip ID dan 19 EN pertama sebelum restart. Belum didengar telinga: EN `ticketBack.0` ("Matur nuwun"), `clawd.blow` ("Batik"), `tip.kayon.0`; ID `tap.2` ("geli"), `calm.0`, `ticketFront.0`, `tip.pass.0`; "Clawd" terdengar "Cloud/Claude". Lint, typecheck, content:check, build, unit 784/784, e2e suara 26 lulus/4 dilewati, tes Clawd 16 lulus.
+3. Berikutnya: host mendengar contoh dan video; kalimat yang janggal dibuat ulang satu per satu.
+
 **Checklist 1 Des** (diperbarui 05.05 UTC; container dua kali restart, pekerjaan dilanjutkan dari yang tertinggal):
 - [x] 13.1 Lereng Lawu
   - [x] relief terkemas tanpa kehilangan (1,0 MB → 269 KB, SHA-256 lama diuji)
@@ -43,9 +48,9 @@ Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
   - [x] naskah bertag ekspresi 63 kalimat × ID/EN (`scripts/audio/clawd-script.json`)
   - [x] contoh dengar dikirim ke host dan dicatat di ledger
   - [x] 126 klip dibuat (ID Damayanti v4, EN Ayla) dan diolah (3,6 MB)
-  - [ ] pemutar klip terpasang di film 3D, 2,5D, `/canting/` (biip cadangan); tes lint/typecheck/unit/e2e (agen dilanjutkan sesudah batas pemakaian)
-  - [ ] HANDOFF, `decisions.md`, commit, push
-  - [ ] video pratinjau Clawd bersuara desktop + HP
+  - [x] pemutar klip terpasang di film 3D, 2,5D, `/canting/` (biip cadangan); lint, typecheck, content:check, build, unit 784/784, e2e `sound` + `batik-sound` 26 lulus/4 dilewati, tes Clawd di `film` + `stage` 16 lulus
+  - [x] HANDOFF, `decisions.md`, commit (`591bfee`), push
+  - [ ] video pratinjau Clawd bersuara desktop + HP (film 2,5D, EN lalu ID; rekaman berjalan)
 - [ ] Penutupan
   - [ ] tes lengkap (`lint`, `typecheck`, `test`, `content:check`, `build`, e2e terdampak)
   - [ ] semua video dikirim ke host dan dicatat di ledger (cek batas 1 GB)
