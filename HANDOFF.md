@@ -5,6 +5,25 @@ Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
+### Pertanyaan host 1 Des sesudah PR #29 dibuka: "kurang apa? belum gw merge kasih gw planning dulu" — RENCANA DIKIRIM, MENUNGGU PILIHAN HOST
+
+Tafsir: sebelum merge, host minta daftar yang masih kurang di PR #29 dan rencana berikutnya. Belum ada kode yang dikerjakan.
+
+**Yang masih kurang (jujur):**
+1. Belum ada uji di perangkat asli. Semua angka dari renderer CPU container: waktu Lawu di 4G asli, maket dipanaskan di iPhone (dua konteks WebGL hidup sebentar saat tirai menutup; ada jalan mundur bila gagal), menggores di iPhone, suara Clawd di Safari iOS.
+2. Lawu di container masih 4,7–4,9 dtk sampai tampil, tertahan ±2 dtk kompilasi shader panggung bersama; di HP asli belum terbukti ≤ 5 dtk.
+3. Suara Clawd: beberapa kata belum didengar telinga ("Matur nuwun", "geli", "Batik", nama "Clawd" terdengar "Cloud/Claude"); video bersuara baru film 2,5D, belum film 3D dan belum `/canting/` (tur rekam canting belum mencatat suara Clawd).
+4. Satu tes e2e Lawu flaky saat CPU lokal penuh (CI hijau).
+5. Build ikut menyalin `build.worker.ts` mentah ke `_next/static/media/` (efek `new URL(..., import.meta.url)` di Turbopack; tidak rahasia, tapi tak perlu).
+6. Ledger pratinjau 949,3 MB: unggahan berikutnya perlu token Google untuk Drive.
+7. Jize Zone (butir 3 host) belum.
+
+**Rencana usulan:**
+- **A. Sebelum merge (disarankan):** host mencoba pratinjau Vercel PR #29 di HP (https://kulonuwun-solo-git-claude-admiring-noether-tbqvap-jixx1.vercel.app) dengan daftar uji singkat (lihat chat), dan mendengar suara Clawd. Temuan diperbaiki di PR yang sama.
+- **B. Rapikan PR #29 (Claude, ±30 mnt):** kompilasi shader panggung bersama tanpa memblokir (`compileAsync`) bila diukur membantu; berkas `build.worker.ts` mentah tidak ikut ke build; perekam canting dan film 3D mencatat suara Clawd, lalu video bersuara 3D + canting.
+- **C. Suara:** kalimat yang host tandai dibuat ulang satu per satu (klip lain tidak disentuh).
+- **D. Sesudah merge:** unggah ledger ke Drive (token Google lewat formulir aman), lalu Jize Zone.
+
 ### MULAI DI SINI (sesudah PR #29 dibuka, 1 Des)
 
 1. **Selesai:** butir 5–8 permintaan host 1 Des (13.1 Lawu, 13.2 maket, 13.3 ngebatik, 13.4 suara Clawd ElevenLabs) di PR #29 (https://github.com/jize-666/itinerary/pull/29), Squash and merge, tanpa konflik dengan `main`. Rincian dan checklist di bagian di bawah.
