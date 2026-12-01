@@ -38,23 +38,23 @@ Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
   - [x] renderer, adegan, shader dipanaskan selama tirai menutup, lalu diadopsi
   - [x] diukur (tirai terbuka penuh 3,25–3,42 → 2,5 dtk); e2e `diorama` + `diorama-links` 38/38
   - [x] HANDOFF, `decisions.md`, commit, push
-  - [ ] video pratinjau desktop + HP (antrean rekaman berjalan; rekaman pertama terpotong restart)
+  - [x] video pratinjau desktop + HP (`maket-hangat-desktop.mp4`, `maket-hangat-hp.mp4`, 34 dtk) dikirim dan dicatat di ledger
 - [x] 13.3 Ngebatik
   - [x] pewarnaan ulang sia-sia dibuang, scissor sesudah dicelup, satu lintasan malam, titik sentuh tanpa raycast
   - [x] diukur (frame median saat menggores 466 → 100 ms); e2e `canting` + `canting-links` 18 lulus
   - [x] HANDOFF, `decisions.md`, commit, push
   - [ ] video pratinjau desktop + HP (antrean rekaman berjalan)
-- [ ] 13.4 Suara Clawd ElevenLabs
+- [x] 13.4 Suara Clawd ElevenLabs
   - [x] naskah bertag ekspresi 63 kalimat × ID/EN (`scripts/audio/clawd-script.json`)
   - [x] contoh dengar dikirim ke host dan dicatat di ledger
   - [x] 126 klip dibuat (ID Damayanti v4, EN Ayla) dan diolah (3,6 MB)
   - [x] pemutar klip terpasang di film 3D, 2,5D, `/canting/` (biip cadangan); lint, typecheck, content:check, build, unit 784/784, e2e `sound` + `batik-sound` 26 lulus/4 dilewati, tes Clawd di `film` + `stage` 16 lulus
   - [x] HANDOFF, `decisions.md`, commit (`591bfee`), push
-  - [ ] video pratinjau Clawd bersuara desktop + HP (film 2,5D, EN lalu ID; rekaman berjalan)
+  - [x] video pratinjau Clawd bersuara desktop + HP, EN (Ayla) dan ID (Damayanti, perekam kini punya `FILM_LANG=id`), dikirim dan dicatat di ledger
 - [ ] Penutupan
-  - [ ] tes lengkap (`lint`, `typecheck`, `test`, `content:check`, `build`, e2e terdampak)
+  - [x] tes lengkap: lint, typecheck, unit 784/784, content:check, build di head; CI PR #29 (`check`, e2e 1/2, 2/2) hijau di `cec4a9d`
   - [ ] semua video dikirim ke host dan dicatat di ledger (cek batas 1 GB)
-  - [ ] PR siap Squash and merge
+  - [x] PR #29 dibuka (https://github.com/jize-666/itinerary/pull/29), tanpa konflik dengan `main`
   - [ ] centang `CLAUDE.md` dan HANDOFF akhir
 
 **Tambahan host di tengah pekerjaan (1 Des), kata demi kata:** "sama satu lagi, aku udah berlangganan di elevenlabs, kamu bisa ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)".
