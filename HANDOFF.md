@@ -19,6 +19,14 @@ Tafsir Claude (dikerjakan dengan skill `systematic-debugging`: cari akar masalah
 - [ ] **G1. Gong 3D hanya bisa dipukul sekali**: pukulan kedua (klik/tap/Enter) tidak berbunyi atau tidak bergerak; cari sebabnya di jalur pukulan gong 3D.
 - [ ] Tes (unit, e2e terdampak), HANDOFF, commit, PR, video pratinjau.
 
+**Penelusuran akar masalah (Opus, 1 Des; reproduksi di browser dengan suara menyala, film 2,5D dan 3D):**
+- C2 terbukti: kalimat pertama ("Halo! Aku Clawd.") berbunyi biip karena saat kalimat mulai mesin audio belum termuat (atau suara baru dinyalakan), sehingga kalimat itu diputuskan "tanpa klip" dan sesi jatuh ke biip sepanjang kalimat; jalur yang sama untuk bingkai pertama yang terlambat > 400 ms.
+- C1: di desktop "Eh! Aku nggak tidur kok!" bersuara. Dua sebab di HP: kalimat bangun bergiliran tanpa melihat keadaan (bangun kedua = "Hoaam... sudah pagi, ya?"), dan klip reaksi baru diunduh saat diucapkan sehingga di 4G bisa terlambat > 0,6 dtk dan dibuang diam-diam.
+- C3: foto 2,5D menunjukkan wajah "mengantuk" sudah bermata tertutup dengan "z" (tampak tidur) dan tanpa gerak kantuk; maka terasa langsung tidur.
+- G1: di slide judul hari dan hero prolog gong 3D hanya ditabuh sekali oleh langkah gulir (tanpa tombol pukul); gong penutup bisa dipukul lagi (sudah dites, jeda ≥ 1,5 dtk).
+
+**Keputusan (Opus):** mengantuk sesudah diam 4,5 dtk (mata setengah terpejam yang terkantuk-kantuk, angguk, satu kuap, tanpa "z" dan tanpa bicara); tidur sesudah 20 dtk dengan kalimat "Hoaam... aku istirahat sebentar, ya"; bangun dari mengantuk = "Eh! Aku nggak tidur kok!", dari tidur = "Hoaam... sudah pagi, ya?"; biip hanya untuk kalimat tanpa klip; klip reaksi diunduh lebih dulu; gong judul/hero bisa dipukul lagi dengan klik/tap/Enter tanpa hentakan kamera dan tanpa pindah slide. Dikerjakan dua agen Sonnet (Clawd; gong), ditinjau Opus.
+
 ### Pertanyaan host 1 Des sesudah PR #29 dibuka: "kurang apa? belum gw merge kasih gw planning dulu" — DIJAWAB HOST: MERGE DULU, TES SESUDAHNYA
 
 **Jawaban host, kata demi kata:** "gausa, buat pr trs gw merge dulu. baru gw coba". Jadi rencana A dan B di bawah tidak dikerjakan sebelum merge; PR #29 tetap apa adanya untuk di-merge host, lalu host mencoba di HP. Temuan host dan butir B (kompilasi shader panggung tanpa memblokir, berkas worker mentah di build, video bersuara film 3D dan `/canting/`) menjadi PR berikutnya dari `main` terbaru.
