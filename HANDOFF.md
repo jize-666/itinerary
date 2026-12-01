@@ -19,6 +19,39 @@ Tafsir Claude atas daftar yang dijawab:
 
 Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
 
+**Permintaan host di tengah pekerjaan (1 Des), kata demi kata:** "jangan lupa checklist per task di handoff". Tafsir: tiap tugas sesi ini punya daftar centang di sini, diperbarui begitu satu butir selesai (bukan hanya di akhir).
+
+**Checklist 1 Des** (diperbarui 05.05 UTC; container dua kali restart, pekerjaan dilanjutkan dari yang tertinggal):
+- [x] 13.1 Lereng Lawu
+  - [x] relief terkemas tanpa kehilangan (1,0 MB → 269 KB, SHA-256 lama diuji)
+  - [x] dunia dibangun di worker, dimulai begitu tautan Hari 2 dibuka
+  - [x] tekstur gunungan menunggu dunia bab di tautan langsung
+  - [x] diukur di 4G tiruan; unit + e2e `lawu` (1 flaky beban CPU, lulus saat diulang sendiri)
+  - [x] HANDOFF, `decisions.md`, commit, push
+  - [ ] video pratinjau desktop + HP (antrean rekaman berjalan)
+- [x] 13.2 Loading maket
+  - [x] renderer, adegan, shader dipanaskan selama tirai menutup, lalu diadopsi
+  - [x] diukur (tirai terbuka penuh 3,25–3,42 → 2,5 dtk); e2e `diorama` + `diorama-links` 38/38
+  - [x] HANDOFF, `decisions.md`, commit, push
+  - [ ] video pratinjau desktop + HP (antrean rekaman berjalan; rekaman pertama terpotong restart)
+- [x] 13.3 Ngebatik
+  - [x] pewarnaan ulang sia-sia dibuang, scissor sesudah dicelup, satu lintasan malam, titik sentuh tanpa raycast
+  - [x] diukur (frame median saat menggores 466 → 100 ms); e2e `canting` + `canting-links` 18 lulus
+  - [x] HANDOFF, `decisions.md`, commit, push
+  - [ ] video pratinjau desktop + HP (antrean rekaman berjalan)
+- [ ] 13.4 Suara Clawd ElevenLabs
+  - [x] naskah bertag ekspresi 63 kalimat × ID/EN (`scripts/audio/clawd-script.json`)
+  - [x] contoh dengar dikirim ke host dan dicatat di ledger
+  - [x] 126 klip dibuat (ID Damayanti v4, EN Ayla) dan diolah (3,6 MB)
+  - [ ] pemutar klip terpasang di film 3D, 2,5D, `/canting/` (biip cadangan); tes lint/typecheck/unit/e2e (agen dilanjutkan sesudah batas pemakaian)
+  - [ ] HANDOFF, `decisions.md`, commit, push
+  - [ ] video pratinjau Clawd bersuara desktop + HP
+- [ ] Penutupan
+  - [ ] tes lengkap (`lint`, `typecheck`, `test`, `content:check`, `build`, e2e terdampak)
+  - [ ] semua video dikirim ke host dan dicatat di ledger (cek batas 1 GB)
+  - [ ] PR siap Squash and merge
+  - [ ] centang `CLAUDE.md` dan HANDOFF akhir
+
 **Tambahan host di tengah pekerjaan (1 Des), kata demi kata:** "sama satu lagi, aku udah berlangganan di elevenlabs, kamu bisa ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)".
 
 Tafsir Claude (butir 8):
