@@ -16,7 +16,7 @@ Tafsir Claude (dikerjakan dengan skill `systematic-debugging`: cari akar masalah
 - [ ] **C2. Biip masih terdengar di beberapa kalimat**: cari kalimat mana yang jatuh ke biip (klip terlambat lebih dari batas mulai, kunci tanpa klip, atau jalur yang tidak memakai pemutar klip).
 - [ ] **C3. Fase mengantuk hilang, Clawd langsung tidur**: periksa urutan suasana diam (mengantuk → tidur) di otak Clawd.
 - [ ] **C4 (tambahan host, kata demi kata: "fase dari normal ke ngantuknya itu kelamaan, buat jadi 4-5 detik diam jadi ngantuk").** Diam 4–5 dtk → mengantuk (sekarang 30 dtk). Tidur tetap tahap terpisah sesudahnya, supaya fase mengantuk sungguh terlihat (C3).
-- [ ] **G1. Gong 3D hanya bisa dipukul sekali**: pukulan kedua (klik/tap/Enter) tidak berbunyi atau tidak bergerak; cari sebabnya di jalur pukulan gong 3D.
+- [x] **G1. Gong 3D hanya bisa dipukul sekali** ✅ (`f048624`, Sonnet; ditinjau Opus): gong di slide judul hari dan hero prolog kini punya bidang pukul tak terlihat (`.fs-hit`, "Pukul gongnya") tepat di atas gong (letak dari proyeksi shot yang sama dengan gong penutup, `useGongSpot`); klik/ketuk/Enter menabuh lagi tanpa hentakan kamera, tanpa pindah slide atau tahap, dengan jeda tabuh 1,5 dtk seperti biasa; di 2,5D cakram CSS ikut. Ketukan jari sungguhan di gong penutup sudah jalan (diuji CDP, dua ketukan 1,7 dtk). E2E baru 5 lulus; tes gong/judul/orbit/zoom 64 lulus, 1 gagal karena CPU penuh lalu lulus diulang sendiri; unit 802.
 - [ ] Tes (unit, e2e terdampak), HANDOFF, commit, PR, video pratinjau.
 
 **Penelusuran akar masalah (Opus, 1 Des; reproduksi di browser dengan suara menyala, film 2,5D dan 3D):**
