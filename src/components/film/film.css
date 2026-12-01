@@ -244,6 +244,40 @@ html.film-on body {
   translate: -50% -50%;
 }
 
+/* gong di judul hari dan hero: tombol pukul tak terlihat tepat di atas gong (Slides.tsx GongHit). Film 2,5D: di atas
+   cakram CSS (.fs-gong, letaknya sama); 3D: letak proyeksi gong yang ditulis panggung tiap frame. Di atas teks judul
+   (teks tidak interaktif), jadi seluruh gong bisa diketuk. */
+.fs-hit {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(86vw, 64vh, 660px);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  translate: -50% -52%;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--prada);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.film[data-stage] .fs-hit {
+  top: var(--gong-y, 50%);
+  left: var(--gong-x, 50%);
+  width: var(--gong-d, min(86vw, 64vh, 660px));
+  translate: -50% -50%;
+}
+
+.fs-hit:focus-visible {
+  outline: 2px solid var(--prada);
+  outline-offset: 6px;
+}
+
 /* ---- gunungan pembuka dan penutup (engine/stage/gate.ts, Tugas 7) ----
    Gunungan 3D tertancap di gedebog di depan kelir: di pembuka teks prolog menunggu sampai gunungan dicabut
    (gulir/geser/panah), di penutup teks credits memudar saat gunungan ditancapkan. "wait" = panggung 3D dan
@@ -333,7 +367,8 @@ html.film-on body {
 
 .film[data-orbiting],
 .film[data-orbiting] .fl-stage,
-.film[data-orbiting] .fs-strike {
+.film[data-orbiting] .fs-strike,
+.film[data-orbiting] .fs-hit {
   cursor: grabbing;
 }
 
