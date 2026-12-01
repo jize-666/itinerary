@@ -839,3 +839,57 @@ Menggantikan tebakan tier dan tangga pengatur di "Panggung 3D, fondasi" dan paks
 - **Tanda menunggu:** selama tertahan, kilau emas bolak-balik di garis tengah tirai, supaya layar gelap tidak terasa macet.
 - **Hasil di Chromium:** long task selama tirai membuka 0, frame terburuk 50–150 ms (dulu 1,3–3,0 dtk). Harganya, tirai tertutup lebih lama (di renderer perangkat lunak 4,6–6 dtk dari klik; di GPU sungguhan kompilasi shader jauh lebih cepat).
 
+
+## Lereng Lawu dimuat lebih cepat (1 Des 2026), permintaan host: "5.lereng lawu dan dunia lawu, kerjakan"
+
+- **Relief terkemas tanpa kehilangan.** `relief.bin` (1,0 MB int16, disajikan Vercel tanpa kompresi sebagai `application/octet-stream`) diganti `public/stage/lawu/relief.lwz` (269 KB): prediktor bidang (kiri + atas − kiri-atas), residu zigzag dipisah byte rendah/tinggi, deflate-raw. `engine/stage/lawu/pack.ts` membukanya kembali persis ke byte LWH1 lama (SHA-256 terkunci diuji), dengan `DecompressionStream` dan cadangan fflate. Resolusi DEM tidak diturunkan.
+- **Dunia dibangun di worker.** `stage3d/lawu/scene.ts` membangun dunia sebagai data murni (typed array, instance, bola batas, sampel cakrawala); `build.worker.ts` menjalankannya di worker modul, thread utama hanya membungkus array jadi objek three lalu `compileAsync`. Jumlah segitiga dan checksum sama dengan kode lama. Tanpa worker: pembangun yang sama di thread utama dengan jeda antar bagian.
+- **Dimulai sedini mungkin.** Memulai worker butuh thread utama; bila dibuat di bingkai pertama panggung (saat thread utama sibuk kompilasi shader), worker baru berjalan detik-detik kemudian. Maka worker dibuat sebelum relief tiba, dan di tautan langsung Hari 2 `StageMount` memanggil `prefetchWorld` begitu tier diketahui; pemuat bab lalu memakai hasilnya (sekali, bila tier sama; tak diambil 60 dtk: dilepas).
+- **Tekstur gunungan menunggu.** ±1,7 MB tekstur gunungan baru diunduh sesudah dunia bab tempat tamu mendarat selesai (paling lama 8 dtk); di slide pertama tetap langsung (gerbang memakainya).
+- Hasil ukur di container (4G tiruan, cache kosong, renderer perangkat lunak): relief tiba 1,4 dtk (dulu 3,0), data dunia siap di worker ±2,6 dtk, dan thread utama tidak lagi membangun ±650 ribu segitiga sekaligus.
+
+## Ngebatik tanpa patah (1 Des 2026), keluhan host: "gw nyoba ngebatik/nggambar kemarin masih aga patah patah"
+
+Semua perubahan tidak mengubah piksel kain; yang dibuang hanya kerja yang hasilnya sudah pasti.
+- Kain belum dicelup (nila dan soga 0): `DYE_FS` menulis (0, 0, 0, 1) di mana pun, jadi pewarnaan ulang seluruh kain (4 MP, dua medan retak dan derau) tidak dijalankan tiap frame saat malam bertambah.
+- Sesudah dicelup: `DYE_FS` hanya membaca malam di texel-nya sendiri, jadi cukup kotak dab baru yang diwarnai ulang (scissor pada target pewarnaan).
+- Dab baru dan pendinginan malam digambar dalam satu lintasan ke target malam (urutan sama), bukan dua.
+- Titik sentuh kain = perpotongan sinar dengan bidang kain (kain datar di ruang lokalnya; lekuk hanya di shader), bukan raycast ke 11.520 segitiga di tiap sampel pointer; kotak kanvas disimpan agar tidak memaksa tata letak tiap sampel.
+- Diukur di renderer perangkat lunak (desktop 1280×800, satu goresan panjang): frame median saat menggores 466 → 100 ms, sama dengan saat diam.
+
+## Maket dipanaskan selama tirai menutup (1 Des 2026), keluhan host: "lanjut ke fase loading diorama, masih terlalu lama"
+
+- Dari film atau Today, tirai butuh 0,8 dtk untuk menutup sebelum rute berganti. Waktu itu dulu menganggur; kini `diorama/warm.ts` (dipicu `Curtain.tsx` untuk rute berat) membuat renderer WebGL dengan parameter dan setelan yang sama dengan kanvas maket (ACES, sRGB, bayangan PCF, rasio piksel tier), membangun `makeArtwork()`, mengompilasi programnya (`compileAsync`), dan menggambar satu bingkai kecil supaya program kedalaman dan peta bayangan ikut siap. Animasi tirai berupa CSS transform, jadi kerja ini tidak membuatnya patah.
+- `Viewer` mengambil hasilnya sekali lewat factory `gl` R3F: kanvas R3F yang masih kosong diganti kanvas renderer hangat (event R3F tersambung ke div pembungkus, input maket ke `gl.domElement`), dan controller memakai adegan jadi serta melewati penggambaran ulang peta bayangan bila ukurannya cocok. Kalau ada yang gagal, maket kembali ke cara lama. Tak diambil 15 dtk: dibuang. Muat langsung `/diorama/` tidak berubah.
+- Diukur di renderer perangkat lunak (HP, film 2,5D → maket): klik sampai tirai terbuka penuh 3,25–3,42 → 2,5 dtk; tirai tertahan ±0,75 dtk (dulu ±1,5–1,7). Kualitas (resolusi, bayangan, antialias) tidak berubah.
+
+## Suara Clawd ElevenLabs (1 Des)
+
+Permintaan host 1 Des: "pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)" dan
+"kasih ekspresi suara nya juga contoh; jangan sentuh aku [angry]". Biip prosedural (26 Nov) tetap ada, tetapi hanya
+sebagai cadangan.
+
+- **Suara dan model.** Semua kalimat Clawd (63 klip: 49 film + 14 `/canting/`) direkam di ElevenLabs `eleven_v4`.
+  Indonesia: Damayanti (`DrldqYsaKOiBNak7yH5o`). Inggris: Ayla (`b8JMPeNuVrqqWExQc8e9`), pilihan Claude karena ceria dan
+  ekspresif. Bahasa mengikuti sakelar EN/ID; varian layar sentuh memakai klip `<kunci>.touch`.
+- **Ekspresi.** Naskah di `scripts/audio/clawd-script.json` memakai tag v4 di depan kata yang diwarnainya: `[angry]`,
+  `[shouting]`, `[happy]`, `[excited]`, `[warmly]`, `[softly]`, `[curious]`, `[sarcastic]`, `[tired]`, `[yawns]`,
+  `[sighs]`, `[giggles]`, `[laughs]`, `[gasps]`. Simbol diucapkan ("kontrol plus gulir"). Tag tidak terbaca sebagai kata
+  (diperiksa lewat transkripsi Whisper lokal, kata 90% cocok; selisih sisanya salah dengar nama Jawa dan tawa).
+- **Berkas.** `public/audio/clawd/<id|en>/<kunci>.mp3` (mono 44,1 kHz, ±-16 LUFS, 64 kbps, hening dipangkas ke 40 ms,
+  total 3,6 MB) dan `src/engine/mascot/voice-clips.json` (lama tiap klip, ms), dibuat
+  `pnpm -s exec tsx scripts/audio/clawd-voice.ts build <folder-mentah>` (`list`, `script`, `check` juga ada).
+- **Pemutar.** `engine/mascot/voice.ts` (nama, URL, lama, `VOICE`), `dialogue.ts` (gelembung menunggu klip + `VOICE.tail`),
+  `clawd.ts` (unduh dulu), `components/mascot/session.ts` (film 3D dan 2,5D) dan `components/canting/guide.ts`
+  (`/canting/`) memutar klip saat kalimat muncul dan menghentikannya saat kalimat dilewati, dipotong, atau bahasa
+  diganti. `AudioEngine.playVoice`: satu klip pada satu waktu lewat bus efek, gendhing diturunkan ke `VOICE_DUCK`
+  selama Clawd bicara, klip yang siap lebih dari `VOICE_LATE` (0,6 dtk) terlambat dibuang. Ikut sakelar suara, Calm, dan
+  mute persis seperti biip.
+- **Cadangan.** Kalimat tanpa klip di bahasa itu (atau klip yang terlambat) dibiipkan sesi seperti sebelumnya.
+- **Pratinjau bersuara.** `record-film.cjs` dengan `BEEP=<json>` mencatat klip (`__clawdVoice`, nama `<lang>/<klip>`) dan
+  biip; `mix-voice.py <repo> <video> <json> <keluaran>` menaruh klipnya (dan mencampur audio yang sudah ada di video,
+  mis. dari `mix-beep.cjs`).
+- **Merekam ulang.** Ubah teks bertag di naskah, buat klipnya di ElevenLabs (satu panggilan per klip, jangan diulang
+  tanpa alasan karena memakai kredit), simpan MP3 mentah ke `<folder-mentah>/<lang>/<kunci>.mp3`, jalankan `build` lalu
+  `check`. Dua klip direkam ulang sekali: `intro.3` EN ("Click on me, anytime", sebelumnya terdengar "Flick me") dan
+  `clawd.soga` EN (ditulis "So-gah" karena terdengar "soak up"), naskahnya diubah sesuai.

@@ -24,7 +24,7 @@ import {
   type TourState,
 } from "@/engine/diorama/options";
 import { defaultQuality } from "@/engine/motion/quality";
-import { makeArtwork, type SurfaceMode } from "./artwork";
+import { makeArtwork, type Artwork, type SurfaceMode } from "./artwork";
 
 export type ViewerState = {
   tour: TourState;
@@ -55,7 +55,7 @@ const mix3 = (a: Vec, b: Vec, u: number): Vec => [mix(a[0], b[0], u), mix(a[1], 
 const ease = (u: number) => u * u * (3 - 2 * u);
 const v3 = (v: Vec) => new Vector3(...v);
 const snapshot = (p: Pose): Pose => ({ ...p, target: [...p.target] });
-const tierConfig = {
+export const tierConfig = {
   ultra: 2048,
   high: 1536,
   // mode uji (?q=lite); tidak pernah dipilih untuk tamu
@@ -91,7 +91,8 @@ function placeCamera(cam: PerspectiveCamera, p: Pose) {
 }
 
 export class DioramaController {
-  private artwork = makeArtwork();
+  private artwork: Artwork;
+  private shadowKept = false;
   private pose: Pose;
   private visible: Pose;
   private move: Move | null = null;
@@ -146,8 +147,13 @@ export class DioramaController {
       focus?: DioLocation;
       autoTour: boolean;
       forceQuality: boolean;
+      /** Adegan yang sudah dibangun dan dipanaskan (warm.ts); bawaan membangun sendiri. */
+      artwork?: Artwork;
+      /** Peta bayangan adegan itu sudah tergambar di renderer ini (pemanasan): tidak digambar ulang di bingkai pertama. */
+      shadowWarm?: boolean;
     },
   ) {
+    this.artwork = options.artwork ?? makeArtwork();
     this.width = options.width;
     this.height = options.height;
     this.aspect = this.width / Math.max(1, this.height);
@@ -164,7 +170,8 @@ export class DioramaController {
     this.gl.shadowMap.enabled = true;
     this.gl.shadowMap.type = PCFShadowMap;
     this.gl.shadowMap.autoUpdate = false;
-    this.gl.shadowMap.needsUpdate = true;
+    this.shadowKept = !!options.shadowWarm;
+    if (!this.shadowKept) this.gl.shadowMap.needsUpdate = true;
     this.applyQuality();
     this.gestures = new AbortController();
     this.installInputs();
@@ -218,6 +225,9 @@ export class DioramaController {
   private applyQuality() {
     const mapSize = tierConfig[this.tier];
     const shadow = this.artwork.key.shadow;
+    const kept = this.shadowKept && !!shadow.map && shadow.mapSize.x === mapSize;
+    this.shadowKept = false;
+    if (kept) return this.bridge.invalidate();
     shadow.mapSize.set(mapSize, mapSize);
     shadow.map?.dispose();
     shadow.map = null;

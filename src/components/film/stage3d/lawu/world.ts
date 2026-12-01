@@ -1,24 +1,33 @@
 import {
-  type BufferGeometry,
+  BufferAttribute,
+  BufferGeometry,
   Color,
   DataTexture,
-  LinearFilter,
-  RGBAFormat,
-  Vector2,
   Group,
+  InstancedBufferAttribute,
   InstancedMesh,
+  LinearFilter,
   Mesh,
   type Mesh as MeshType,
+  type Object3D,
+  PerspectiveCamera,
+  Points,
+  RGBAFormat,
+  type Scene,
+  type ShaderMaterial,
+  Sphere,
+  Vector2,
+  Vector3,
+  type WebGLRenderer,
 } from "three";
-import { cameraAt, marks, travel } from "@/engine/stage/lawu/journey";
-import { clamp, groundFrom, groundY, mix, SITE, smooth, world } from "@/engine/stage/lawu/ground";
-import { firstLight, makeHorizon, refraction, solar } from "@/engine/stage/lawu/sun";
+import { cameraAt, travel } from "@/engine/stage/lawu/journey";
+import { clamp, groundFrom, mix, SITE, smooth, world } from "@/engine/stage/lawu/ground";
+import { firstLight, makeProfile, refraction, solar } from "@/engine/stage/lawu/sun";
 import type { Film } from "@/engine/slides/build-slides";
 import type { TierSpec } from "@/engine/stage/tier";
 import type { ChapterWorld } from "../chapters";
 import type { Shared } from "../shared";
-import { Forms, random, teaHouse, temple } from "./forms";
-import { falls, groves, lights, relief, teaRows } from "./land";
+import { buildScene, paramsOf, type GeoData, type MatKey, type SceneData, type Params, yieldNow } from "./scene";
 import field from "./tea-skyline.json";
 import { motes, surface, waterfall } from "./materials";
 const rad = Math.PI / 180;
@@ -27,8 +36,33 @@ const palettes = [
   [0xf4b983, 0xe1a78a, 0x99a9ae, 0x768ca6, 0x50658c],
   [0xc8d4c5, 0xaeccd2, 0x91b8c9, 0x799fba, 0x678bb0],
 ].map((p) => p.map((v) => new Color(v)));
-export function createWorld(shared: Shared, spec: TierSpec, film: Film, bytes: ArrayBuffer | null): ChapterWorld {
-  const g = groundFrom(bytes),
+// Geometri dan instance dari worker dibungkus tanpa menyalin atribut besar (hanya matriks instance disalin ke
+// atribut milik InstancedMesh).
+function wrap(data: SceneData, mats: Record<MatKey, ShaderMaterial>): Object3D[] {
+  const geometries = data.geometries.map((d: GeoData) => {
+    const geometry = new BufferGeometry();
+    for (const [name, a] of Object.entries(d.attributes)) geometry.setAttribute(name, new BufferAttribute(a.array, a.size));
+    if (d.index) geometry.setIndex(new BufferAttribute(d.index, 1));
+    geometry.boundingSphere = new Sphere(new Vector3(d.sphere[0], d.sphere[1], d.sphere[2]), d.sphere[3]);
+    return geometry;
+  });
+  return data.items.map((item) => {
+    const geometry = geometries[item.geo]!,
+      material = mats[item.mat];
+    if (item.kind === "instanced") {
+      const mesh = new InstancedMesh(geometry, material, item.count);
+      mesh.instanceMatrix = new InstancedBufferAttribute(item.matrix, 16);
+      if (item.color) mesh.instanceColor = new InstancedBufferAttribute(item.color, 3);
+      mesh.boundingSphere = new Sphere(new Vector3(item.sphere[0], item.sphere[1], item.sphere[2]), item.sphere[3]);
+      return mesh;
+    }
+    const node = item.kind === "points" ? new Points(geometry, material) : new Mesh(geometry, material);
+    node.position.set(...item.position);
+    return node;
+  });
+}
+export function createWorld(shared: Shared, spec: TierSpec, film: Film, data: SceneData): ChapterWorld {
+  const g = groundFrom(data.bytes),
     center = world(SITE.tea);
   const rgb = new Uint8Array(field.size * field.size * 4);
   for (let k = 0; k < field.size * field.size; k++) {
@@ -51,7 +85,7 @@ export function createWorld(shared: Shared, spec: TierSpec, film: Film, bytes: A
     uBearing: { value: 81.5 },
     uLocal: { value: g.source === "dem" ? 1 : 0 },
   };
-  const profile = makeHorizon(g),
+  const profile = makeProfile(data.horizon),
     first = firstLight(profile);
   const group = new Group(),
     q = spec.dof ? 5 : spec.msaa ? 3 : 1;
@@ -60,42 +94,9 @@ export function createWorld(shared: Shared, spec: TierSpec, film: Film, bytes: A
     water = waterfall(shared, light),
     glow = motes(shared, light);
   const stride = spec.dof ? 6.5 : spec.msaa ? 10 : 14;
-  const ground = relief(g, land, stride);
-  group.add(
-    ground,
-    ...teaRows(g, rock, spec.dof ? 0.6 : spec.msaa ? 0.85 : 1.18),
-    ...groves(g, rock, spec.dof ? 5000 : spec.msaa ? 3800 : 2500),
-  );
-  for (const [key, geometry] of [
-    ["gate", temple("gate")],
-    ["pyramid", temple("pyramid")],
-    ["house", teaHouse()],
-  ] as const) {
-    const node = new Mesh(geometry, rock),
-      p = world(SITE[key]);
-    node.position.set(p.x, groundY(g, p.x, p.z) + 0.13, p.z);
-    group.add(node);
-  }
-  group.add(...falls(g, rock, water), lights(g, glow, spec.particles));
-  // The returning lowlands are a scenic continuation: tile roofs and warm windows, never private addresses.
-  const townForms = new Forms(),
-    rng = random(2718);
-  for (const index of [0, 6, 9, 10]) {
-    const p = world(marks[index]!.site);
-    for (let i = 0; i < 25; i++) {
-      const x = p.x + (rng() - 0.5) * 26,
-        z = p.z - rng() * 27 - 1;
-      if (Math.abs(x - p.x) < 2.2 && z > p.z - 5) continue;
-      const y = groundY(g, x, z),
-        w = 0.6 + rng() * 1.0,
-        d = 0.55 + rng() * 0.8,
-        h = 0.32 + rng() * 0.37;
-      townForms.box(x, y - 0.48, z, w, h + 0.48, d, 0x9d8d73);
-      townForms.hip(x, y + h, z, w + 0.22, d + 0.23, 0.36);
-      for (let j = -1; j <= 1; j += 2) townForms.box(x + j * w * 0.26, y + 0.16, z + d / 2, 0.14, 0.15, 0.017, 0xcca36a);
-    }
-  }
-  group.add(new Mesh(townForms.geometry(), rock));
+  const nodes = wrap(data, { rock, land, water, glow });
+  const ground = nodes[0] as MeshType;
+  group.add(...nodes);
   const noon = new Color(),
     temp = new Color();
   let lastPose: { index: number; x: number; y: number; yaw: number; pitch: number; t: number } | null = null;
@@ -184,4 +185,104 @@ export function createWorld(shared: Shared, spec: TierSpec, film: Film, bytes: A
       group.clear();
     },
   };
+}
+
+/** Isi `relief.lwz` (DEM terkemas), atau null bila gagal: dunia memakai tanah prosedural. */
+function fetchRelief(signal?: AbortSignal): Promise<ArrayBuffer | null> {
+  return fetch("/stage/lawu/relief.lwz", { signal })
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .catch(() => null);
+}
+
+/**
+ * Bangun data dunia di worker modul; gagal atau tak ada Worker: di thread utama, dengan jeda antar bagian.
+ * Worker dibuat lebih dulu, sebelum relief tiba, supaya ia sudah hidup (chunk-nya terunduh) saat byte-nya datang:
+ * memulai worker butuh thread utama, dan thread utama bisa sedang sibuk menyiapkan bingkai pertama panggung.
+ */
+async function buildData(relief: Promise<ArrayBuffer | null>, p: Params, signal: AbortSignal): Promise<SceneData | null> {
+  let worker: Worker | undefined;
+  try {
+    if (typeof Worker === "function") worker = new Worker(new URL("./build.worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    worker = undefined;
+  }
+  const packed = await relief;
+  if (signal.aborted) {
+    worker?.terminate();
+    return null;
+  }
+  if (worker) {
+    const w = worker;
+    try {
+      const data = await new Promise<SceneData | null>((resolve, reject) => {
+        signal.addEventListener("abort", () => resolve(null), { once: true });
+        w.onmessage = (e: MessageEvent<{ data?: SceneData }>) => (e.data.data ? resolve(e.data.data) : reject(new Error("build")));
+        w.onerror = () => reject(new Error("worker"));
+        // salinan yang dipindahkan: bila worker gagal, bytes asli masih ada untuk jalur thread utama
+        const copy = packed ? packed.slice(0) : null;
+        w.postMessage({ packed: copy, params: p }, copy ? [copy] : []);
+      });
+      w.terminate();
+      return data;
+    } catch {
+      w.terminate();
+      if (signal.aborted) return null;
+    }
+  }
+  return buildScene(packed, p, yieldNow);
+}
+
+const paramsKey = (p: Params) => `${p.dof}|${p.msaa}|${p.particles}`;
+/** Pembangunan dini untuk tautan langsung ke Hari 2 (lihat `prefetchWorld`); diambil sekali oleh `loadWorld`. */
+let early: { key: string; data: Promise<SceneData | null>; drop: ReturnType<typeof setTimeout> } | null = null;
+
+/**
+ * Tautan langsung ke Hari 2: StageMount memanggil ini begitu tier diketahui, sebelum bundle panggung 3D selesai dan
+ * sebelum bingkai pertamanya. Relief diunduh (memakai preload) dan dunia dibangun di worker selagi panggung bersiap;
+ * `loadWorld` lalu tinggal membungkusnya. Tak diambil dalam 60 dtk (mis. Calm dinyalakan): dilepas.
+ */
+export function prefetchWorld(spec: TierSpec) {
+  if (early) return;
+  const p = paramsOf(spec);
+  const data = buildData(fetchRelief(), p, new AbortController().signal).catch(() => null);
+  early = { key: paramsKey(p), data, drop: setTimeout(() => (early = null), 60_000) };
+}
+
+/**
+ * Muat dunia Lawu: bangun datanya di luar thread utama, bungkus jadi objek three, lalu kompilasi program shadernya
+ * tanpa memblokir (`compileAsync`) sebelum dunia dipakai. Memakai pembangunan dini dari `prefetchWorld` bila ada
+ * dan tier-nya sama.
+ */
+export async function loadWorld(
+  shared: Shared,
+  spec: TierSpec,
+  film: Film,
+  signal: AbortSignal,
+  gl: WebGLRenderer,
+  scene: Scene,
+): Promise<ChapterWorld | null> {
+  const p = paramsOf(spec),
+    job = early?.key === paramsKey(p) ? early : null;
+  if (early) clearTimeout(early.drop);
+  early = null;
+  const data = (job && (await job.data)) || (signal.aborted ? null : await buildData(fetchRelief(signal), p, signal));
+  if (!data || signal.aborted) return null;
+  const built = createWorld(shared, spec, film, data);
+  if (signal.aborted) {
+    built.dispose();
+    return null;
+  }
+  // program shader dikompilasi sekarang (paralel di driver) supaya bingkai pertama dunia tidak menahan
+  built.group.visible = true;
+  try {
+    await gl.compileAsync(built.group, new PerspectiveCamera(60, 1, 0.1, 1000), scene);
+  } catch {
+    /* dikompilasi saat pertama digambar, seperti sebelumnya */
+  }
+  built.group.visible = false;
+  if (signal.aborted) {
+    built.dispose();
+    return null;
+  }
+  return built;
 }

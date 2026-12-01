@@ -1,9 +1,145 @@
 # HANDOFF
 
-Diperbarui 27 Nov 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `2a100a8`) · **PR #27 di-merge host 27 Nov; audit host 27 Nov (tier High/Ultra, masuk maket tanpa patah) di PR #28, CI hijau, menunggu host** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
+Diperbarui 1 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #28 (audit host 27 Nov) di-merge host 27 Nov** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
 Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md`. Keputusan desain: `docs/design/decisions.md`.
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
+
+### Pertanyaan host 1 Des sesudah PR #29 dibuka: "kurang apa? belum gw merge kasih gw planning dulu" — DIJAWAB HOST: MERGE DULU, TES SESUDAHNYA
+
+**Jawaban host, kata demi kata:** "gausa, buat pr trs gw merge dulu. baru gw coba". Jadi rencana A dan B di bawah tidak dikerjakan sebelum merge; PR #29 tetap apa adanya untuk di-merge host, lalu host mencoba di HP. Temuan host dan butir B (kompilasi shader panggung tanpa memblokir, berkas worker mentah di build, video bersuara film 3D dan `/canting/`) menjadi PR berikutnya dari `main` terbaru.
+
+Tafsir: sebelum merge, host minta daftar yang masih kurang di PR #29 dan rencana berikutnya. Belum ada kode yang dikerjakan.
+
+**Yang masih kurang (jujur):**
+1. Belum ada uji di perangkat asli. Semua angka dari renderer CPU container: waktu Lawu di 4G asli, maket dipanaskan di iPhone (dua konteks WebGL hidup sebentar saat tirai menutup; ada jalan mundur bila gagal), menggores di iPhone, suara Clawd di Safari iOS.
+2. Lawu di container masih 4,7–4,9 dtk sampai tampil, tertahan ±2 dtk kompilasi shader panggung bersama; di HP asli belum terbukti ≤ 5 dtk.
+3. Suara Clawd: beberapa kata belum didengar telinga ("Matur nuwun", "geli", "Batik", nama "Clawd" terdengar "Cloud/Claude"); video bersuara baru film 2,5D, belum film 3D dan belum `/canting/` (tur rekam canting belum mencatat suara Clawd).
+4. Satu tes e2e Lawu flaky saat CPU lokal penuh (CI hijau).
+5. Build ikut menyalin `build.worker.ts` mentah ke `_next/static/media/` (efek `new URL(..., import.meta.url)` di Turbopack; tidak rahasia, tapi tak perlu).
+6. Ledger pratinjau 949,3 MB: unggahan berikutnya perlu token Google untuk Drive.
+7. Jize Zone (butir 3 host) belum.
+
+**Rencana usulan:**
+- **A. Sebelum merge (disarankan):** host mencoba pratinjau Vercel PR #29 di HP (https://kulonuwun-solo-git-claude-admiring-noether-tbqvap-jixx1.vercel.app) dengan daftar uji singkat (lihat chat), dan mendengar suara Clawd. Temuan diperbaiki di PR yang sama.
+- **B. Rapikan PR #29 (Claude, ±30 mnt):** kompilasi shader panggung bersama tanpa memblokir (`compileAsync`) bila diukur membantu; berkas `build.worker.ts` mentah tidak ikut ke build; perekam canting dan film 3D mencatat suara Clawd, lalu video bersuara 3D + canting.
+- **C. Suara:** kalimat yang host tandai dibuat ulang satu per satu (klip lain tidak disentuh).
+- **D. Sesudah merge:** unggah ledger ke Drive (token Google lewat formulir aman), lalu Jize Zone.
+
+### MULAI DI SINI (sesudah PR #29 dibuka, 1 Des)
+
+1. **Selesai:** butir 5–8 permintaan host 1 Des (13.1 Lawu, 13.2 maket, 13.3 ngebatik, 13.4 suara Clawd ElevenLabs) di PR #29 (https://github.com/jize-666/itinerary/pull/29), Squash and merge, tanpa konflik dengan `main`. Rincian dan checklist di bagian di bawah.
+2. **Hasil tes / kendala:** lint, typecheck, unit 784/784, content:check, build; CI PR #29 hijau. Sepuluh pratinjau dikirim (contoh suara, Clawd bersuara EN/ID desktop+HP, maket desktop+HP, ngebatik desktop+HP, Lawu desktop+HP); yang belum di Drive 949,3 MB. Belum diuji di iPhone/tablet asli. Container dua kali restart dan sekali agen terhenti batas pemakaian; semua pekerjaan dilanjutkan dari yang tertinggal.
+3. **Langkah berikutnya:** host meninjau PR #29, video, dan suara; kalimat suara yang janggal dibuat ulang satu per satu (`scripts/audio/clawd-script.json` + `scripts/audio/clawd-voice.ts`). Sisa Jize Zone (butir 3 host) menyusul. Daftar tugas di `CLAUDE.md` habis lagi: tanya host sebelum lanjut. Ledger hampir 1 GB: unggahan berikutnya kemungkinan perlu token Google.
+
+### Permintaan host 1 Des: beban Lereng Lawu, loading maket, "ngebatik" patah-patah, dan suara Clawd ElevenLabs — SELESAI 1 DES, PR #29 MENUNGGU HOST
+
+**Kata host, kata demi kata** (menjawab daftar sisa pekerjaan): "1-2 anggap udah selesai. 3. nyusul 4. selesai, biar begitu 5.lereng lawu dan dunia lawu, kerjakan 6.lanjut ke fase loading diorama, masih terlalu lama 7. optimalkan "ngebatik" gw nyoba ngebatik/nggambar kemarin masih aga patah patah".
+
+Tafsir Claude atas daftar yang dijawab:
+- **1–2 dianggap selesai:** uji di perangkat nyata (iPhone, tablet Samsung, MacBook) dan pertanyaan desain lama (kaki Clawd di gallery, api naga gong judul, `GRADE_STRENGTH`, 2,5D di slide selain gallery). Tidak dikerjakan lagi kecuali host memintanya.
+- **3 menyusul:** sisa Jize Zone (URL login Supabase, hapus `quick-processor`/`jz-diag`, hook di container baru, sisa PRD).
+- **4 selesai:** zip maskot Clawd diterima apa adanya.
+- **5. Lereng Lawu:** (a) siap ≤ 5 dtk saat dibuka langsung di 4G (sekarang 8,8–10,8 dtk tanpa gzip); (b) dunia Lawu tidak lagi dibangun sekaligus di main thread (±130–300 ms di akhir Hari 1).
+- **6. Loading maket (`/diorama/`) dipersingkat:** waktu dari klik sampai maket tampil masih terlalu lama, walau tirainya sudah tidak patah (PR #28).
+- **7. "Ngebatik" di `/canting/` dihaluskan:** menggambar dengan jari/mouse masih agak patah-patah. Diukur dulu (frame panjang saat menggores), lalu sumbernya diperbaiki tanpa menurunkan kualitas (aturan host 12 Nov).
+
+Urutan: 5 → 6 → 7, satu commit per butir, satu PR.
+
+**Permintaan host di tengah pekerjaan (1 Des), kata demi kata:** "jangan lupa checklist per task di handoff". Tafsir: tiap tugas sesi ini punya daftar centang di sini, diperbarui begitu satu butir selesai (bukan hanya di akhir).
+
+**13.4 Suara Clawd ElevenLabs — KODE SELESAI 1 Des** (Opus menulis naskah bertag dan memilih suara EN; Sonnet membuat, memeriksa, dan memasang klip; Opus meninjau):
+1. Selesai: 126 klip (`public/audio/clawd/{id,en}/<kunci>.mp3`, 3,6 MB, mono 64 kbps, ±−16 LUFS, 1,2–8 dtk), ID suara Damayanti dan EN suara Ayla ("Bubbly, Cute & Expressive"), model `eleven_v4`, dengan tag ekspresi per kalimat (`scripts/audio/clawd-script.json`; contoh "[angry] Hei! Jangan dipencet terus!"). Pemutar `engine/mascot/voice.ts` + `voice-clips.json`: tiap gelembung di film 3D, 2,5D, dan `/canting/` memutar klip bahasanya (varian `.touch` di layar sentuh), gelembung menunggu klip selesai, gendhing merunduk, klip terlambat dilewati, ikut sakelar suara/Calm seperti biip; biip hanya untuk kalimat tanpa klip. Perekam pratinjau mencatat klip dan `mix-voice.py` mencampurnya.
+2. QA dan tes: transkripsi Whisper lokal semua klip (galat kata rata-rata ±10%, tidak ada tag yang terucap). Dua klip EN dibuat ulang sekali: `intro.3` (terdengar "Flick me") dan `clawd.soga` (terdengar "Soak up brown"; kini dieja "So-gah"). Kredit ±2.100 untuk 44 klip EN lanjutan + 2 ulang; klip ID dan 19 EN pertama sebelum restart. Belum didengar telinga: EN `ticketBack.0` ("Matur nuwun"), `clawd.blow` ("Batik"), `tip.kayon.0`; ID `tap.2` ("geli"), `calm.0`, `ticketFront.0`, `tip.pass.0`; "Clawd" terdengar "Cloud/Claude". Lint, typecheck, content:check, build, unit 784/784, e2e suara 26 lulus/4 dilewati, tes Clawd 16 lulus.
+3. Berikutnya: host mendengar contoh dan video; kalimat yang janggal dibuat ulang satu per satu.
+
+**Checklist 1 Des** (diperbarui 06.55 UTC; container dua kali restart, pekerjaan dilanjutkan dari yang tertinggal):
+- [x] 13.1 Lereng Lawu
+  - [x] relief terkemas tanpa kehilangan (1,0 MB → 269 KB, SHA-256 lama diuji)
+  - [x] dunia dibangun di worker, dimulai begitu tautan Hari 2 dibuka
+  - [x] tekstur gunungan menunggu dunia bab di tautan langsung
+  - [x] diukur di 4G tiruan; unit + e2e `lawu` (1 flaky beban CPU, lulus saat diulang sendiri)
+  - [x] HANDOFF, `decisions.md`, commit, push
+  - [x] video pratinjau desktop + HP (`lawu-desktop.mp4`, `lawu-hp.mp4`, 33 dtk, High, suara angin dan air) dikirim dan dicatat di ledger
+- [x] 13.2 Loading maket
+  - [x] renderer, adegan, shader dipanaskan selama tirai menutup, lalu diadopsi
+  - [x] diukur (tirai terbuka penuh 3,25–3,42 → 2,5 dtk); e2e `diorama` + `diorama-links` 38/38
+  - [x] HANDOFF, `decisions.md`, commit, push
+  - [x] video pratinjau desktop + HP (`maket-hangat-desktop.mp4`, `maket-hangat-hp.mp4`, 34 dtk) dikirim dan dicatat di ledger
+- [x] 13.3 Ngebatik
+  - [x] pewarnaan ulang sia-sia dibuang, scissor sesudah dicelup, satu lintasan malam, titik sentuh tanpa raycast
+  - [x] diukur (frame median saat menggores 466 → 100 ms); e2e `canting` + `canting-links` 18 lulus
+  - [x] HANDOFF, `decisions.md`, commit, push
+  - [x] video pratinjau desktop + HP (`ngebatik-desktop.mp4` 99 dtk, `ngebatik-hp.mp4` 75 dtk, ID, suara membatik) dikirim dan dicatat di ledger
+- [x] 13.4 Suara Clawd ElevenLabs
+  - [x] naskah bertag ekspresi 63 kalimat × ID/EN (`scripts/audio/clawd-script.json`)
+  - [x] contoh dengar dikirim ke host dan dicatat di ledger
+  - [x] 126 klip dibuat (ID Damayanti v4, EN Ayla) dan diolah (3,6 MB)
+  - [x] pemutar klip terpasang di film 3D, 2,5D, `/canting/` (biip cadangan); lint, typecheck, content:check, build, unit 784/784, e2e `sound` + `batik-sound` 26 lulus/4 dilewati, tes Clawd di `film` + `stage` 16 lulus
+  - [x] HANDOFF, `decisions.md`, commit (`591bfee`), push
+  - [x] video pratinjau Clawd bersuara desktop + HP, EN (Ayla) dan ID (Damayanti, perekam kini punya `FILM_LANG=id`), dikirim dan dicatat di ledger
+- [x] Penutupan
+  - [x] tes lengkap: lint, typecheck, unit 784/784, content:check, build di head; CI PR #29 (`check`, e2e 1/2, 2/2) hijau di `cec4a9d`
+  - [x] semua video dikirim ke host dan dicatat di ledger: yang belum di Drive 949,3 MB, di bawah 1 GB (belum perlu token Google)
+  - [x] PR #29 dibuka (https://github.com/jize-666/itinerary/pull/29), tanpa konflik dengan `main`
+  - [x] centang `CLAUDE.md` dan HANDOFF akhir
+
+**Tambahan host di tengah pekerjaan (1 Des), kata demi kata:** "sama satu lagi, aku udah berlangganan di elevenlabs, kamu bisa ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)".
+
+Tafsir Claude (butir 8):
+- Biip Clawd (26 Nov) diganti suara ElevenLabs untuk **semua** kalimat Clawd, di film 3D, film 2,5D, `/canting/`, dan maket.
+- Kalimat Indonesia memakai suara **Damayanti** dengan model v4 (Eleven v4) dari akun ElevenLabs host.
+- Kalimat Inggris boleh memakai suara lain pilihan Claude ("beda VO gapapa"); dipilih dari daftar suara akun host, karakter perempuan yang cocok dengan Clawd.
+- Emosi per kalimat (tenang, senang, marah, terkejut, mengantuk) dipertahankan seperti klip lama 17 Nov.
+- Pemutar klip lama (dihapus 26 Nov) dipulihkan dari riwayat git dan disesuaikan untuk dua bahasa. Biip tetap jadi cadangan untuk kalimat yang belum punya klip.
+- Dikerjakan sesudah butir 5–7, di PR yang sama kecuali host minta dipisah.
+**13.1 Lereng Lawu — SELESAI 1 Des** (Sonnet mengerjakan A–C, Opus meninjau, mengukur, dan menambah D):
+1. Selesai:
+   - A. `relief.bin` (1.016.386 B, tidak dikompres Vercel karena `application/octet-stream`) diganti `relief.lwz` 269.406 B: prediktor bidang + zigzag + deflate-raw, tanpa kehilangan (dibuka lagi persis ke byte lama, SHA-256 terkunci diuji). Dekoder `engine/stage/lawu/pack.ts` (DecompressionStream, cadangan fflate). Penyandi `scripts/stage/lawu-pack.py`.
+   - B. Dunia Lawu dibangun sebagai data murni (`lawu/scene.ts`) di worker modul (`build.worker.ts`); thread utama hanya membungkus array jadi objek three, lalu `compileAsync`. Jumlah segitiga dan checksum atribut identik dengan kode lama (High 558.970).
+   - C. Tekstur gunungan (±1,7 MB) tidak lagi diunduh di tautan langsung sebelum dunia bab selesai (dulu berebut bandwidth dengan relief).
+   - D. Worker dibuat sebelum relief tiba, dan di tautan langsung Hari 2 StageMount memulai pembangunan (`prefetchWorld`) sebelum bundle panggung dan bingkai pertamanya. Temuan pengukuran: memulai worker butuh thread utama; dulu worker dibuat di bingkai pertama panggung saat thread utama sibuk kompilasi shader, sehingga baru berjalan di detik ±5.
+2. Hasil ukur (4G tiruan 10 Mbit/s 100 ms, cache kosong, server gzip seperti Vercel, renderer perangkat lunak, HP 360×640): relief tiba 1,4 dtk (dulu 3,0); data dunia selesai di worker ±2,6 dtk; `data-world-ready` 4,7–4,9 dtk (dulu 4,6–5,4). Angka siap di container tertahan satu tugas panjang ±2 dtk kompilasi shader panggung bersama di SwiftShader; di HP asli itu jauh lebih pendek, jadi siap seharusnya ±2,5–3 dtk. Bangun dunia murni di Node 130–250 ms. Tes: unit `lawu` + `lawu-build` lulus; e2e `lawu.spec` 19/20 lulus bersamaan dua proyek, yang gagal (iPhone, panah tidak pindah slide dalam 35 dtk saat dua browser 3D berebut CPU) lulus saat diulang sendiri (1,2 mnt). Belum diukur di iPhone asli.
+3. Berikutnya: 13.2 maket (Sonnet), 13.4 suara (Sonnet) berjalan.
+
+**13.3 Ngebatik — SELESAI 1 Des** (Opus):
+1. Selesai (`canting/wax.ts`, `studio.ts`, hasil piksel tidak berubah):
+   - kain belum dicelup: DYE_FS selalu menulis (0,0,0,1), jadi pewarnaan ulang 4 MP tidak lagi dijalankan tiap frame saat malam bertambah;
+   - sesudah dicelup (mbironi): pewarnaan ulang hanya di kotak dab baru (scissor);
+   - dab baru dan pendinginan malam dalam satu lintasan ke target malam (dulu dua);
+   - titik sentuh = perpotongan sinar dengan bidang kain datar, bukan raycast ke 11.520 segitiga per sampel pointer; kotak kanvas disimpan (tidak memaksa tata letak tiap sampel).
+2. Hasil ukur (renderer perangkat lunak, desktop 1280×800, satu goresan panjang 120 langkah): frame median saat menggores 466/433 ms → 100/100 ms (sama dengan diam); goresan yang sama selesai 75–79 dtk (dulu 246–252 dtk). E2E `canting` + `canting-links` 18 lulus, 8 dilewati sesuai proyek. Belum diuji di iPhone asli.
+3. Berikutnya: video pratinjau ngebatik di penutupan.
+
+**13.2 Loading maket — SELESAI 1 Des** (Sonnet mengerjakan; container sempat restart di tengah, agen kedua melanjutkan kode yang tertinggal; Opus meninjau):
+1. Selesai: 0,8 dtk tirai menutup kini dipakai memanaskan maket (`diorama/warm.ts`, dipicu `Curtain.tsx` saat rute berat): renderer WebGL dengan parameter dan setelan yang sama (ACES, sRGB, bayangan PCF, rasio piksel tier), `makeArtwork()`, `compileAsync`, dan satu render kecil untuk program kedalaman dan peta bayangan. `Viewer` mengadopsinya lewat factory `gl` R3F (kanvas R3F diganti kanvas renderer hangat), controller memakai adegan jadi. Sekali pakai; tak diambil 15 dtk dibuang; gagal apa pun = jalur lama. Muat langsung `/diorama/` tidak berubah.
+2. Hasil ukur (renderer perangkat lunak, HP 390×844, film 2,5D → kartu Pasar Gede → maket, 2 run): tirai mulai membuka 2349–2520 → 1585–1636 ms, terbuka penuh 3248–3419 → 2485–2535 ms (±0,75 dtk lebih cepat); fase tertahan (tirai tertutup, kilau emas) dari ±1,5–1,7 dtk ke ±0,75 dtk. Jumlah program shader saat diadopsi = sesudah bingkai pertama (tanpa kompilasi ulang). Tes: lint, typecheck, unit 768/768, build; e2e `diorama` + `diorama-links` 38/38 (dua tes baru). Belum diuji di iPhone asli; pemanasan menambah kerja selama tirai menutup (animasinya CSS transform, tidak ikut patah di Chromium).
+3. Berikutnya: 13.4 suara (agen berjalan), lalu pratinjau dan PR.
+
+- **Tambahan host, kata demi kata:** "tambahan: kasih ekspresi suara nya juga contoh; jangan sentuh aku [angry]". Tafsir: tiap kalimat diberi tag ekspresi suara ElevenLabs (audio tag seperti `[angry]`, `[laughs]`, `[whispers]`, `[sighs]`, `[excited]`) sesuai emosi dan isi kalimatnya, supaya nadanya sungguh berubah, bukan hanya teks. Tag hanya dipakai saat membuat klip; teks di gelembung tetap tanpa tag.
+
+### Permintaan host 27 Nov (di luar urutan): paket maskot Clawd dalam zip — SELESAI 27 NOV, ZIP DIKIRIM
+
+**Kata host, kata demi kata:** "kasih gw maskot clawd nya, lengkap dengan gerak, design nya. zip".
+
+Tafsir Claude: satu zip yang berdiri sendiri, dikirim ke host di chat (tidak masuk repo), berisi:
+- **demo** yang langsung dibuka di browser tanpa situs: Clawd 3D (rupa kit v4, gerak lentur, ekspresi, partikel emosi, gelembung piksel, biip) dan Clawd 2,5D (balok CSS 3D), dengan tombol suasana hati, gerak, dan ekspresi;
+- **model** GLB hasil ekspor constructor (netral + 12 ekspresi) untuk Blender atau alat lain;
+- **gambar** lembar ekspresi, turnaround, dan pose; **video** gerak singkat;
+- **kode sumber** maskot apa adanya (otak, penggerak, wajah, pose, jeli, gelembung, biip, 3D, 2,5D) beserta tesnya;
+- **desain**: README spesifikasi (ukuran, warna, ekspresi, aturan gerak, gelembung, biip, perilaku) dan kutipan `docs/design/decisions.md` bagian Clawd.
+
+Host di tengah pekerjaan: "gausa ada video cok. cepetan kirim zipnya aelah". Video dibatalkan.
+
+1. **Selesai:** `clawd-maskot.zip` (11 MB, 119 berkas) dikirim ke host di chat; tidak masuk repo. Isi: `demo/` (demo mandiri, dibuka dari file://: 3D | 2,5D, 8 suasana hati, 11 gerakan, 12 ekspresi, perkenalan, ketuk, EN | ID, biip, gerak dikurangi, `?auto=1`), `model/` (GLB netral, 12 ekspresi, dan satu GLB semua ekspresi), `render/` (`ekspresi.png`, `turnaround.png`, `gerak.png`, `mood.png`), `src/` (48 berkas kode maskot + tipe trip saja, tanpa sesi/backend), `tests/` (6 berkas), `README.md` spesifikasi, `desain/keputusan-desain-clawd.md`. Demo dan ekspor dibuat subagen Sonnet (terhenti sekali karena batas pemakaian, lalu dihentikan sebelum video), README dan peninjauan oleh Opus.
+2. **Tes:** dari isi paket sendiri, Vitest 91/91 dan `tsc` bersih (tanpa `stage3d/guide.ts` yang perlu panggung film). Demo dari file:// di Chromium: tanpa error console, ketukan pada Clawd memunculkan gelembung. Lembar `clawd-2.5d.png`, `gelembung.png`, `palet.png` tidak sempat dibuat (palet dan gelembung tertulis di README).
+3. **Berikutnya:** tunggu tanggapan host atas zip. Daftar tugas di `CLAUDE.md` tetap habis: tanya host sebelum lanjut.
+
+### MULAI DI SINI (sesudah PR #28 di-merge, 27 Nov)
+
+1. **Selesai:** PR #28 (tier kualitas High/Ultra dan masuk maket tanpa patah) di-merge host 27 Nov 13.08 UTC (squash `5884fc6`). CI di head terakhir hijau. Branch kerja dimulai ulang dari `main` `5884fc6`.
+2. **Hasil tes / kendala:** tidak ada kode baru sesudah merge. Pratinjau yang belum di Drive: 80 berkas, 792 MB (di bawah 1 GB, belum perlu token).
+3. **Langkah berikutnya:** daftar tugas di `CLAUDE.md` habis, jadi tanya host dulu. Yang masih menunggu host: uji di iPhone produksi dan tablet Samsung (ketajaman High/Ultra, fps tanpa penurunan resolusi, transisi masuk maket), ditambah daftar di "MULAI DI SINI (sesudah PR #26 di-merge)" di bawah.
 
 ### Audit host 27 Nov (iPhone produksi, 4G) — SELESAI 27 NOV, DI PR #28, MENUNGGU HOST
 

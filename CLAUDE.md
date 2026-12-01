@@ -25,7 +25,7 @@
 
 ## Daftar tugas (kerjakan urut)
 
-Diperbarui 27 Nov 2026 (PR #12–#27 di-merge; Tugas 1–12 selesai; audit host 27 Nov di PR #28, CI hijau, menunggu host; daftar habis, tanya host sebelum lanjut). Di luar urutan, atas arahan host 18 Nov malam ("bukan suara. supabase, connect in"): Jize Zone v2 tersambung ke Supabase "live-second-brain" dan tayang di https://jize-zone.vercel.app; tinggal URL login di Supabase (`HANDOFF.md` bagian 0). Suara Clawd 39 klip EN dan gong datar film 2,5D selesai 19 Nov, PR menunggu host. Tugas 9 (Diorama Solo) selesai 19 Nov: diorama dari Codex dipasang di `/diorama/` (PR #20). Tugas 10–12 diserahkan ke Codex lewat PRD di `docs/handoff/` (19 Nov); Claude memasang hasilnya.
+Diperbarui 27 Nov 2026 (PR #12–#28 di-merge; Tugas 1–12 dan audit host 27 Nov selesai; daftar habis, tanya host sebelum lanjut). Di luar urutan, atas arahan host 18 Nov malam ("bukan suara. supabase, connect in"): Jize Zone v2 tersambung ke Supabase "live-second-brain" dan tayang di https://jize-zone.vercel.app; tinggal URL login di Supabase (`HANDOFF.md` bagian 0). Suara Clawd 39 klip EN dan gong datar film 2,5D selesai 19 Nov, PR menunggu host. Tugas 9 (Diorama Solo) selesai 19 Nov: diorama dari Codex dipasang di `/diorama/` (PR #20). Tugas 10–12 diserahkan ke Codex lewat PRD di `docs/handoff/` (19 Nov); Claude memasang hasilnya.
 
 - [x] **1. Selesaikan revisi film 2D.** ✅ 11 Nov 2026. Catatan audit host (tes langsung, 11 Nov): siklus waktu di gallery belum rapi dan belum mulus. Yang diminta dan sudah dikerjakan:
   - Matahari muncul perlahan mulai dari jadwal pertama setelah sarapan.
@@ -179,11 +179,17 @@ Aturan tambahan dari host (12 Nov, sesudah Tugas 5):
     Rinciannya: `docs/design/decisions.md` bagian "Sisa Tugas 12" dan `HANDOFF.md` bagian 0. Sisa pekerjaan: uji iPhone produksi (penutup, tiket 2,5D di Safari).
 - [x] **Suara Clawd diganti biip (permintaan host 26 Nov, di luar urutan: "ilangin suara clawd, ganti dengan \"biip\"").** ✅ 26 Nov 2026, di PR #27 (di-merge 27 Nov). Klip suara teman host dihapus. Gantinya biip prosedural per kata, nadanya ikut suasana, juga untuk film ID. Rinciannya: `docs/design/decisions.md` bagian "Biip Clawd". Sisa: host mendengar contoh dan video.
 
-- [x] **Audit host 27 Nov (di luar urutan: "transisi masuk ke diorama nya masih patah patah, berat", "tier kualitasnya bisa ga high/ultra aja, guasa ada medium dan low?").** ✅ 27 Nov 2026, PR #28 (CI hijau, menunggu host):
+- [x] **Audit host 27 Nov (di luar urutan: "transisi masuk ke diorama nya masih patah patah, berat", "tier kualitasnya bisa ga high/ultra aja, guasa ada medium dan low?").** ✅ 27 Nov 2026, PR #28 (di-merge host 27 Nov):
   - Tier kualitas tamu hanya High dan Ultra di film, maket, dan canting; resolusi tidak pernah diturunkan saat berjalan (penyebab tablet buram); Ultra untuk desktop GPU kuat. `?stage=lite`/`?q=lite` = mode uji e2e tersembunyi, tidak pernah dipilih untuk tamu.
   - Masuk maket: tirai ditahan sampai bingkai pertama maket tergambar (selalu dengan batas waktu), shader dipanaskan, chunk diunduh lebih dulu, kilau emas di tirai selama menunggu.
 
   Rinciannya: `docs/design/decisions.md` bagian "Tier kualitas hanya High dan Ultra" dan "Masuk maket tanpa patah", `HANDOFF.md` bagian 0. Video masuk maket desktop + HP dikirim 27 Nov. Sisa: uji host di iPhone dan tablet Samsung (ketajaman, fps, transisi maket).
+
+- [x] **13. Beban dan kehalusan (permintaan host 1 Des: "5.lereng lawu dan dunia lawu, kerjakan 6.lanjut ke fase loading diorama, masih terlalu lama 7. optimalkan "ngebatik" gw nyoba ngebatik/nggambar kemarin masih aga patah patah").** ✅ 1 Des 2026, PR #29 (menunggu host). Sisa uji perangkat dan pertanyaan desain lama dianggap selesai oleh host; Jize Zone menyusul. Rincian dan checklist per tugas: `HANDOFF.md` bagian 0.
+  - [x] **13.1 Lereng Lawu:** ✅ 1 Des 2026. Relief terkemas 1,0 MB → 269 KB tanpa kehilangan, dunia dibangun di worker yang dimulai begitu tautan Hari 2 dibuka, tekstur gunungan menunggu dunia bab. Sisa: ukur di iPhone asli.
+  - [x] **13.2 Loading maket** ✅ 1 Des 2026. Renderer, adegan, dan shader maket dipanaskan selama tirai menutup lalu diadopsi; klik → tirai terbuka penuh 3,25–3,42 → 2,5 dtk di renderer perangkat lunak. Sisa: uji di iPhone asli.
+  - [x] **13.3 Ngebatik di `/canting/`** ✅ 1 Des 2026. Lintasan GPU dan raycast yang sia-sia saat menggores dibuang (piksel sama); frame median saat menggores di renderer perangkat lunak 466 → 100 ms. Sisa: uji di iPhone asli.
+  - [x] **13.4 Suara Clawd ElevenLabs** ✅ 1 Des 2026 (host: "ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)", "kasih ekspresi suara nya juga"): 126 klip `eleven_v4` dengan tag ekspresi, ID Damayanti, EN Ayla, di film 3D, 2,5D, dan `/canting/`; biip jadi cadangan. Rinciannya: `docs/design/decisions.md` bagian "Suara Clawd ElevenLabs (1 Des)". Sisa: host mendengar; kalimat yang janggal dibuat ulang satu per satu.
 
 Panduan merge untuk host ada di `HANDOFF.md` bagian 5.
 

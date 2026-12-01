@@ -1,9 +1,10 @@
 // Rebuild the shared sky/camera sunrise anchor after changing the DEM or the viewpoint.
 import { readFileSync, writeFileSync } from "node:fs";
 import { geo, readGround, SITE, world } from "../../src/engine/stage/lawu/ground";
+import { unpackRelief } from "../../src/engine/stage/lawu/pack";
 import { firstLight, horizon, makeHorizon } from "../../src/engine/stage/lawu/sun";
-const raw = readFileSync("public/stage/lawu/relief.bin");
-const ground = readGround(Uint8Array.from(raw).buffer);
+const packed = readFileSync("public/stage/lawu/relief.lwz");
+const ground = readGround(await unpackRelief(Uint8Array.from(packed).buffer));
 const profile = makeHorizon(ground);
 const first = firstLight(profile);
 const silhouette = Array.from({ length: 81 }, (_, i) => Math.round(profile(55 + i * 0.65) * 100) / 100);

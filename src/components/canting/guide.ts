@@ -11,7 +11,9 @@
 import { createBubble } from "@/components/mascot/bubble";
 import { createFlatClawd } from "@/components/mascot/flat";
 import { stepLook } from "@/components/film/look";
+import { audioStatus } from "@/engine/audio/status";
 import { Dialogue, type Utterance } from "@/engine/mascot/dialogue";
+import { clipMs, clipUrl } from "@/engine/mascot/voice";
 import type { Mood } from "@/engine/mascot/face";
 import { Motor } from "@/engine/mascot/motor";
 import type { Motion } from "@/engine/mascot/pose";
@@ -48,7 +50,11 @@ export function createCantingGuide(
   opts: { lang: CantingLang; reduced: () => boolean; place: (w: number, h: number) => { x: number; y: number } },
 ): CantingGuide {
   let lang = opts.lang;
-  const dialogue = new Dialogue();
+  // suara Clawd (klip ElevenLabs per bahasa): kalimat ditahan sampai klipnya selesai; tanpa suara, seperti sebelumnya
+  const dialogue = new Dialogue((u) => (u.clip && audioStatus.voiceOn() ? clipMs(lang, u.clip()) : null));
+  /** Kalimat bersuara yang sedang diputar: kunci + klip + bahasa + saat muncul. */
+  let voiced = "";
+  const VOICE_START = 400;
   const motor = new Motor();
   const said = new Map<string, number>();
   let mood: Mood = "neutral";
@@ -96,6 +102,12 @@ export function createCantingGuide(
     pos.y += (gy - pos.y) * k;
     yaw += (look.x * 0.3 + 0.35 - yaw) * (still ? 1 : Math.min(1, dt * 5));
     const speech = dialogue.tick(ts);
+    const voiceKey = speech?.voice && speech.fade === 1 ? `${speech.id}|${speech.voice}|${lang}|${speech.since}` : "";
+    if (voiceKey !== voiced) {
+      if (voiced) audioStatus.hush();
+      voiced = voiceKey;
+      if (speech?.voice && speech.voicing && ts - speech.since <= VOICE_START) audioStatus.voice(clipUrl(lang, speech.voice));
+    }
     // gerak sekali jalan kembali melayang; selagi bicara: gerak bicara
     const m = motor.update({
       t: ts / 1000,
@@ -123,13 +135,15 @@ export function createCantingGuide(
       mood = md;
       motion = mo;
       motionSince = now;
-      const u: Utterance = { id: key, text: () => ct(key, lang) };
+      const u: Utterance = { id: key, text: () => ct(key, lang), clip: () => key };
+      if (audioStatus.voiceOn() && clipMs(lang, key) !== null) audioStatus.prepareVoice([clipUrl(lang, key)]);
       dialogue.say([u], now, interrupt);
     },
     setLang(l) {
       lang = l;
     },
     dispose() {
+      if (voiced) audioStatus.hush();
       cancelAnimationFrame(raf);
       ro.disconnect();
       bubble.dispose();

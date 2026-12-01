@@ -186,6 +186,18 @@ export function createRuntime({ gl, scene, advance, film, root, spec, governor, 
       if (!ok) stageBus.gateDisarm();
     },
   });
+  // Tekstur gunungan: langsung dimuat bila film dibuka di slide pertama (gerbang memakainya). Di tautan langsung ke
+  // slide lain, ia menunggu dunia bab tempat tamu mendarat selesai dimuat (relief Lawu, dsb.), paling lama 8 detik,
+  // supaya tidak berebut bandwidth dengannya; slide penutup masih jauh, jadi teksturnya sudah ada saat credits.
+  const kayonBy = performance.now() + 8000;
+  let kayonAsked = false;
+  const askKayon = (chapterBusy: boolean) => {
+    if (kayonAsked) return;
+    if (hooks().probe().from === 0 || !chapterBusy || performance.now() > kayonBy) {
+      kayonAsked = true;
+      gunungan.load();
+    }
+  };
   // tiket 3D bertali (Tugas 12b): dipasang dekat slide tiket, digerakkan fisika milik modul tiket
   const pass = createPassStage({ scene, shared, spec, onEvent: (e) => stageBus.passEvent(e) });
   /** HP: kemiringan HP menggeser gravitasi tiket sedikit (di desktop kursor hanya menggeser kamera). */
@@ -411,6 +423,7 @@ export function createRuntime({ gl, scene, advance, film, root, spec, governor, 
     }
     gl.getDrawingBufferSize(buf);
     const chapter = chapters.update({ camera, cursor, look: lk, t, pixels: buf.y, strikes: hit.count });
+    askKayon(chapters.busy());
     inChapter = chapter.visible;
     const forced = stats.cam;
     if (forced && forced.length >= 7) {

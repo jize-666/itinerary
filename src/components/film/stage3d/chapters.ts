@@ -36,16 +36,12 @@ export interface ChapterWorld {
  * Clawd berdiri dari gagang menurut sumbu kanan kamera (1 = kanan, −1 = kiri).
  */
 export type Hold = { grip: Vector3; tip: Vector3; side: 1 | -1 };
-type Loader = (shared: Shared, spec: TierSpec, film: Film, signal: AbortSignal, gl: WebGLRenderer) => Promise<ChapterWorld | null>;
+type Loader = (shared: Shared, spec: TierSpec, film: Film, signal: AbortSignal, gl: WebGLRenderer, scene: Scene) => Promise<ChapterWorld | null>;
 const worlds: Partial<Record<string, Loader>> = {
-  lawu: async (shared, spec, film, signal) => {
-    const [module, bytes] = await Promise.all([
-      import("./lawu/world"),
-      fetch("/stage/lawu/relief.bin", { signal })
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
-        .catch(() => null),
-    ]);
-    return signal.aborted ? null : module.createWorld(shared, spec, film, bytes);
+  // relief.lwz = DEM terkemas tanpa kehilangan (lihat engine/stage/lawu/pack.ts); dunia dibangun di worker
+  lawu: async (shared, spec, film, signal, gl, scene) => {
+    const { loadWorld } = await import("./lawu/world");
+    return signal.aborted ? null : loadWorld(shared, spec, film, signal, gl, scene);
   },
   // Hari 3 (Tugas 11.3): kain mori di gawangan di halaman saudagar Laweyan
   batik: async (shared, spec, film, signal, gl) => {
@@ -63,6 +59,7 @@ export function chapterWorlds(scene: Scene, shared: Shared, spec: TierSpec, film
   });
   let active: ChapterWorld | null = null,
     pending: AbortController | null = null,
+    loading = false,
     key = "",
     last = "",
     mountedAt = -1;
@@ -89,8 +86,11 @@ export function chapterWorlds(scene: Scene, shared: Shared, spec: TierSpec, film
     }
     key = "";
     mountedAt = -1;
+    loading = false;
   };
   return {
+    /** Dunia bab sedang dimuat (dibangun di worker): aset lain yang tak mendesak menunggu. */
+    busy: () => loading,
     update(f: ChapterFrame) {
       const c = f.cursor;
       // bab yang memuat slide tujuan (lalu slide asal) didahulukan; jangkauan muat-awal (3 slide sebelum, 2 sesudah)
@@ -104,9 +104,11 @@ export function chapterWorlds(scene: Scene, shared: Shared, spec: TierSpec, film
           key = section.key;
           const job = new AbortController();
           pending = job;
+          loading = true;
           section
-            .load(shared, spec, film, job.signal, gl)
+            .load(shared, spec, film, job.signal, gl, scene)
             .then((result) => {
+              if (job === pending) loading = false;
               if (!result) return;
               if (job.signal.aborted) {
                 result.dispose();
@@ -118,6 +120,7 @@ export function chapterWorlds(scene: Scene, shared: Shared, spec: TierSpec, film
               if (result.extra) scene.add(result.extra);
             })
             .catch(() => {
+              if (job === pending) loading = false;
               /* The shared stage remains available if the chunk itself is unavailable. */
             });
         }

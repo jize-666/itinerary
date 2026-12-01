@@ -42,7 +42,9 @@
 // (permintaan host 14 Nov "dua dua nya, 90derajat") di judul Hari 1: seret ke kanan sampai samping gong, dilepas
 // (kembali ke depan), seret ke kiri, zoom masuk dan keluar, gong ditabuh saat sudah dikitari, lalu gong penutup hari. Film 3D yang dibuka di slide pertama selalu mulai dengan gunungan tertancap, dan judul hari serta
 // hero punya tahap gong: `advance` mencabut gunungan dan menjalankan tahap gong lebih dulu bila perlu.
-// Bersuara: BEEP=<biip.json> (alias VOICE=) mencatat tiap "biip" Clawd (waktu VIDEO), karena rekaman Playwright tidak
+// Bersuara: BEEP=<biip.json> (suara klip ElevenLabs dan biip cadangan, keduanya; lihat mix-voice.py dan mix-beep.cjs)
+// FILM_LANG=id: film berbahasa Indonesia (Clawd bersuara Damayanti); bawaan en (Ayla).
+// Rinci biip: BEEP=<biip.json> (alias VOICE=) mencatat tiap "biip" Clawd (waktu VIDEO), karena rekaman Playwright tidak
 // membawa audio. Halaman memasang window.__clawdBeep(tone) (dipanggil audioStatus.beep), lalu t = (jam nyata - awal
 // video) x K + tone.delay. Rekaman dimulai dari beranda seperti tamu: tombol "Begin the lakon" ditekan (itu yang
 // menyalakan suara; film dibuka lewat navigasi klien dengan ?stage= / QUERY / #hari yang sama), bahasa EN, dan
@@ -106,7 +108,7 @@ const fs = require('fs');
   const voiceEvents = [];
   const dumpVoice = () => {
     if (t0 === null) return;
-    const events = voiceEvents.map(({ tw, tone }) => ({ t: +((tw - t0) * K + (tone.delay || 0)).toFixed(3), tone }));
+    const events = voiceEvents.map(({ tw, tone, type, name }) => (tone ? { t: +((tw - t0) * K + (tone.delay || 0)).toFixed(3), tone } : { t: +((tw - t0) * K).toFixed(3), type, name }));
     fs.writeFileSync(VOICE, JSON.stringify({ K, fps: FPS, events }, null, 1));
   };
   if (VOICE) {
@@ -114,10 +116,16 @@ const fs = require('fs');
       voiceEvents.push({ tw: Date.now() / 1000, tone });
       dumpVoice();
     });
-    await ctx.addInitScript(() => {
-      localStorage.setItem('lakon.lang', 'en');
-      window.__clawdBeep = (tone) => window.__beepEv(tone);
+    await ctx.exposeFunction('__voiceEv', (type, name) => {
+      voiceEvents.push({ tw: Date.now() / 1000, type, name });
+      dumpVoice();
     });
+    await ctx.addInitScript((lang) => {
+      localStorage.setItem('lakon.lang', lang);
+      window.__clawdBeep = (tone) => window.__beepEv(tone);
+      // suara Clawd (klip ElevenLabs): audioStatus.voice/hush memanggil ini; name = "<lang>/<klip>" untuk mix-voice.py
+      window.__clawdVoice = (e) => window.__voiceEv(e.type, e.url ? e.url.replace(/^.*\/audio\/clawd\//, '').replace(/\.mp3$/, '') : '');
+    }, process.env.FILM_LANG || 'en'); // FILM_LANG=id: film dan suara Clawd berbahasa Indonesia (Damayanti)
   }
   /**
    * Suara membatik (Tugas 11.4, SOUND=<batik.json>): kadar dan bunyi sekali dari batik-sound.ts dicatat dengan jam

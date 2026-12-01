@@ -89,7 +89,10 @@ export class WaxCanvas {
   /** Masih ada malam panas sampai saat ini (detik, jam `frame`). */
   private hotUntil = -1;
   private clock = 0;
+  /** Seluruh kain perlu diwarnai ulang (awal, bangun ulang). */
   private dyeDirty = true;
+  /** Kotak texel [x0, y0, x1, y1] (y dari bawah) yang malamnya bertambah sejak pewarnaan terakhir. */
+  private dyeRect: [number, number, number, number] | null = null;
   private lastAmounts: Amounts = { nila: -1, kerok: -1, soga: -1 };
   /** Banyak dab di kain (untuk uji dan pemantau). */
   count = 0;
@@ -207,34 +210,79 @@ export class WaxCanvas {
   frame(dt: number, amounts: Amounts): boolean {
     this.clock += dt;
     let changed = false;
+    let fresh: Float32Array | null = null;
     if (this.queue.length) {
-      const batch = Float32Array.from(this.queue);
+      fresh = Float32Array.from(this.queue);
       this.queue = [];
-      this.draw(this.wax, batch, 1);
       this.hotUntil = this.clock + COOL_SECONDS;
-      this.dyeDirty = true;
+      // Tanpa nila dan soga, DYE_FS menulis (0, 0, 0, 1) di mana pun, apa pun malamnya: kain belum dicelup tidak
+      // perlu diwarnai ulang tiap kali malam bertambah (satu lintasan penuh 4 MP per frame selama menggores).
+      // Sesudah dicelup, cukup kotak yang malamnya bertambah: DYE_FS hanya membaca malam di texel-nya sendiri.
+      if (amounts.nila > 0 || amounts.soga > 0) this.grow(fresh);
       changed = true;
     }
+    let cool = false;
     if (this.clock <= this.hotUntil + 0.1) {
       this.pendingCool += dt / COOL_SECONDS;
-      if (this.pendingCool >= 2 / 255) {
-        this.pass(this.wax, this.cool, () => (this.cool.material.uniforms.uStep!.value = this.pendingCool));
-        this.pendingCool = 0;
-        changed = true;
-      }
+      cool = this.pendingCool >= 2 / 255;
+    }
+    if (fresh && fresh.length <= BATCH * 4) {
+      // dab baru lalu pendinginan dalam SATU lintasan ke target malam (urutan sama seperti dulu: dab dulu, lalu
+      // semua malam didinginkan), jadi target 4 MP tidak dimuat dan disimpan dua kali dalam satu frame
+      this.load(fresh);
+      if (cool) this.cool.material.uniforms.uStep!.value = this.pendingCool;
+      this.pass(this.wax, this.dabs, undefined, cool ? this.cool : undefined);
+      this.count += fresh.length / 4;
+    } else {
+      if (fresh) this.draw(this.wax, fresh, 1);
+      if (cool) this.pass(this.wax, this.cool, () => (this.cool.material.uniforms.uStep!.value = this.pendingCool));
+    }
+    if (cool) {
+      this.pendingCool = 0;
+      changed = true;
     }
     const a = this.lastAmounts;
     if (this.dyeDirty || a.nila !== amounts.nila || a.kerok !== amounts.kerok || a.soga !== amounts.soga) {
       this.lastAmounts = { ...amounts };
       this.dyeDirty = false;
+      this.dyeRect = null;
       const u = this.dyeQuad.material.uniforms;
       u.uNila!.value = amounts.nila;
       u.uKerok!.value = amounts.kerok;
       u.uSoga!.value = amounts.soga;
       this.pass(this.dye, this.dyeQuad);
       changed = true;
+    } else if (this.dyeRect) {
+      const [x0, y0, x1, y1] = this.dyeRect;
+      this.dyeRect = null;
+      this.dye.scissor.set(x0, y0, x1 - x0, y1 - y0);
+      this.dye.scissorTest = true;
+      this.pass(this.dye, this.dyeQuad);
+      this.dye.scissorTest = false;
+      changed = true;
     }
     return changed;
+  }
+
+  /** Perluas kotak pewarnaan ulang dengan dab (x, y, r, lapisan); sama dengan pemetaan `dabVs`, ditambah 2 texel. */
+  private grow(flat: Float32Array) {
+    const W = this.dye.width,
+      H = this.dye.height;
+    let [x0, y0, x1, y1] = this.dyeRect ?? [W, H, 0, 0];
+    for (let i = 0; i + 3 < flat.length; i += 4) {
+      const x = flat[i]! * H,
+        y = (1 - flat[i + 1]!) * H,
+        r = flat[i + 2]! * 1.6 * H + 2;
+      x0 = Math.min(x0, x - r);
+      y0 = Math.min(y0, y - r);
+      x1 = Math.max(x1, x + r);
+      y1 = Math.max(y1, y + r);
+    }
+    x0 = Math.max(0, Math.floor(x0));
+    y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(W, Math.ceil(x1));
+    y1 = Math.min(H, Math.ceil(y1));
+    this.dyeRect = x1 > x0 && y1 > y0 ? [x0, y0, x1, y1] : this.dyeRect;
   }
 
   /** Masih ada malam panas (kain perlu digambar ulang tiap frame). */
@@ -253,35 +301,45 @@ export class WaxCanvas {
     gl.setRenderTarget(prev);
   }
 
+  /** Isi atribut instans dengan dab panas (paling banyak satu BATCH) untuk lintasan berikutnya. */
+  private load(flat: Float32Array, heat = 1) {
+    const m = Math.floor(flat.length / 4);
+    (this.attr.array as Float32Array).set(flat.subarray(0, m * 4));
+    this.attr.clearUpdateRanges();
+    this.attr.addUpdateRange(0, m * 4);
+    this.attr.needsUpdate = true;
+    this.dabs.geometry.instanceCount = m;
+    this.dabs.material.uniforms.uHeat!.value = heat;
+  }
+
   /** Gambar dab (4 angka per dab) ke `target` dalam beberapa draw call. */
   private draw(target: WebGLRenderTarget, flat: Float32Array, heat: number, counted = true) {
     const n = Math.floor(flat.length / 4);
     if (!n) return;
-    const geo = this.dabs.geometry;
-    const arr = this.attr.array as Float32Array;
-    this.dabs.material.uniforms.uHeat!.value = heat;
     for (let i = 0; i < n; i += BATCH) {
-      const m = Math.min(BATCH, n - i);
-      arr.set(flat.subarray(i * 4, (i + m) * 4));
-      this.attr.clearUpdateRanges();
-      this.attr.addUpdateRange(0, m * 4);
-      this.attr.needsUpdate = true;
-      geo.instanceCount = m;
+      this.load(flat.subarray(i * 4, Math.min(n, i + BATCH) * 4), heat);
       this.pass(target, this.dabs);
     }
     if (counted) this.count += n;
   }
 
-  private pass(target: WebGLRenderTarget, mesh: Mesh, before?: () => void) {
+  /** Satu lintasan ke `target`: `mesh`, lalu `after` (bila ada) di lintasan yang sama, berurutan. */
+  private pass(target: WebGLRenderTarget, mesh: Mesh, before?: () => void, after?: Mesh) {
     before?.();
     const gl = this.gl;
     const prev = gl.getRenderTarget();
     const auto = gl.autoClear;
     gl.autoClear = false;
     gl.setRenderTarget(target);
+    mesh.renderOrder = 0;
     this.scene.add(mesh);
+    if (after) {
+      after.renderOrder = 1;
+      this.scene.add(after);
+    }
     gl.render(this.scene, this.cam);
     this.scene.remove(mesh);
+    if (after) this.scene.remove(after);
     gl.setRenderTarget(prev);
     gl.autoClear = auto;
   }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildFilm, type PanelSlide } from "@/engine/slides/build-slides";
 import { type TripView } from "@/lib/trip";
 import { filmFixture } from "../../e2e/helpers";
+import { unpackRelief } from "@/engine/stage/lawu/pack";
 import { cameraAt, travel } from "@/engine/stage/lawu/journey";
 import { fallbackGround, geo, groundY, groundFrom, meshY, readGround, SITE, world } from "@/engine/stage/lawu/ground";
 import { firstLight, horizon, makeHorizon, solar } from "@/engine/stage/lawu/sun";
@@ -10,7 +11,7 @@ import field from "@/components/film/stage3d/lawu/tea-skyline.json";
 import morning from "@/engine/stage/lawu/morning.json";
 import { TIPS } from "@/engine/mascot/lines";
 import { tipAt } from "@/engine/mascot/guide";
-const bytes = Uint8Array.from(readFileSync("public/stage/lawu/relief.bin")).buffer,
+const bytes = await unpackRelief(Uint8Array.from(readFileSync("public/stage/lawu/relief.lwz")).buffer),
   dem = readGround(bytes);
 describe("western mountain relief and light, April 9 WIB", () => {
   // Independent PyEphem 4.2.1 / libastro topocentric calculations (refraction disabled).

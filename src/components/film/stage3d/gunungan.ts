@@ -449,7 +449,13 @@ export function createGunungan({ gl, shared, large, onReady }: GununganOptions) 
   let maps: Maps | null = null;
   let dead = false;
   const [fAgung, fAgungAux, fMurka, fMurkaAux, fGeni] = kayonFiles(large) as [string, string, string, string, string];
-  Promise.all([loadTexture(fAgung, true), loadTexture(fAgungAux, false), loadTexture(fMurka, true), loadTexture(fMurkaAux, false), loadTexture(fGeni, true)]).then(
+  // Tekstur (±1,7 MB) baru diunduh saat `load()` dipanggil, bukan saat dibuat: tautan langsung ke bab yang berat
+  // tidak perlu berebut bandwidth dengan gunungan yang tidak dipakainya.
+  let started = false;
+  const load = () => {
+    if (started || dead) return;
+    started = true;
+    Promise.all([loadTexture(fAgung, true), loadTexture(fAgungAux, false), loadTexture(fMurka, true), loadTexture(fMurkaAux, false), loadTexture(fGeni, true)]).then(
     ([agung, agungAux, murka, murkaAux, geni]) => {
       const loaded = { agung, agungAux, murka, murkaAux, geni };
       if (dead) {
@@ -471,10 +477,13 @@ export function createGunungan({ gl, shared, large, onReady }: GununganOptions) 
     () => {
       if (!dead) onReady(false);
     },
-  );
+    );
+  };
 
   return {
     nodes: [veil, sheet] as const,
+    /** Mulai memuat tekstur (sekali; panggilan berikutnya tak berbuat apa-apa). */
+    load,
     ready: () => maps !== null,
     /**
      * Tiap frame. `pose` kosong = gunungan tidak di layar (tidak ada yang digambar). `look` = kursor (−1…1),
