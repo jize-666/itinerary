@@ -5,7 +5,13 @@ Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
-### Perintah host 2 Des: "yo, kerjakan" — SEDANG DIKERJAKAN (A1 + B)
+### MULAI DI SINI (sesudah PR #31 dibuka, 2 Des)
+
+1. **Selesai:** A1 (verifikasi fakta trip April) dan B (sisa teknis PR #29) di PR #31 (https://github.com/jize-666/itinerary/pull/31), Squash and merge, tanpa konflik dengan `main`. Rincian di checklist di bawah.
+2. **Hasil tes / kendala:** lint, typecheck, unit 802/802, content:check, build; e2e `lawu` 30/30 dan zip maket 2/2. Riset fakta hanya dari ringkasan pencarian; tidak ada sertifikat halal warung yang ditemukan. B1 tidak dipasang (tidak terbukti di container). Ledger pratinjau lewat 1 GB; token Google belum ada (host lupa caranya; langkah OAuth Playground dikirim di chat).
+3. **Langkah berikutnya (host):** pilih usulan jadwal dan isi keputusan di `docs/content/verifikasi-fakta.md` (bagian A–C); jawab sumber foto gallery (A2); tandai nomor kalimat Clawd yang janggal dari video dengar (C); Supabase Jize Zone (D); token Google lalu Claude menjalankan `unggah`. Sesudah host menjawab: ubah jadwal (cek dampak ke panel film Hari 2/3), buat ulang klip yang ditandai.
+
+### Perintah host 2 Des: "yo, kerjakan" — SELESAI (A1 + B), PR #31 MENUNGGU HOST
 
 **Kata host, kata demi kata:** "yo, kerjakan" (menjawab rencana A–D di bawah, yang menyarankan A1 dan B lebih dulu).
 
