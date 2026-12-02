@@ -45,6 +45,11 @@ Tafsir Claude:
     3. Catatan: tes mundur memakai literal kunci `lakon.film.resume`; bila kunci itu diganti di `build-slides.ts`, spec ikut diganti.
   - [x] tes (lint, typecheck, unit 802/802, build, e2e `lawu` 30/30 + zip maket 2/2), commit, push
 - [ ] Penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger; token Google bila lewat 1 GB), PR, `CLAUDE.md`, HANDOFF
+  - [x] video dengar 9 kalimat Clawd yang belum didengar host (`clawd-dengar-hp.mp4`, 37 dtk, teks di layar) dikirim; ledger
+  - [x] film 3D bersuara HP, ID (`film3d-suara-id-hp.mp4`, 83 dtk, tur `clawd`, High, −16 LUFS, 15 klip) dikirim; ledger
+  - [ ] `/canting/` bersuara HP, EN (suara membatik + Clawd)
+  - [ ] versi desktop keduanya langsung ke ledger (aturan host 1 Des)
+  - [ ] **Ledger lewat 1 GB (2 Des, sesudah video 3D): host diingatkan; formulir token Google (`www.googleapis.com`) ditolak dari formulir, tidak diminta ulang.** Host mengisi token baru (OAuth Playground, Drive API v3) di pengaturan lingkungan "itinerary" → network secret `www.googleapis.com`, lalu Claude menjalankan `python3 scripts/preview/drive-upload.py unggah 1H-wMJltMnVnX2oJFjLQ9BkaTMVSHJCiX`.
 
 ### Pertanyaan host 2 Des: "udah gw merge, cek handoff. apa planning selanjutnya?" — RENCANA DIKIRIM, MENUNGGU PILIHAN HOST
 
