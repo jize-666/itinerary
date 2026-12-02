@@ -5,6 +5,30 @@ Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
+### Perintah host 2 Des: "yo, kerjakan" — SEDANG DIKERJAKAN (A1 + B)
+
+**Kata host, kata demi kata:** "yo, kerjakan" (menjawab rencana A–D di bawah, yang menyarankan A1 dan B lebih dulu).
+
+Tafsir Claude:
+- Dikerjakan sekarang: **A1** (verifikasi fakta [V]) dan **B** (sisa teknis PR #29). A2 (foto) menunggu jawaban host soal sumber foto; C menunggu host menandai kalimat suara yang janggal; D di dasbor Supabase oleh host.
+- Satu PR, bukan dua: sesi ini hanya boleh push ke branch kerja `claude/admiring-noether-tbqvap`. A1 dan B tetap commit terpisah.
+- A1: 42 fakta di 31 tempat singgah dibagi dua. (1) Fakta publik (jam buka, tahun, aturan foto, jarak tempuh, titik pandang) diriset subagen dengan sumber, ditinjau Opus, teks yang keliru diperbaiki, `verifiedAt` diisi untuk tempat yang semua faktanya terbukti. (2) Keputusan host (warung terpilih, penerbangan, guesthouse Q6, rider Q5, bioskop Q4, alergi pisang) tidak bisa diriset: jadi daftar pertanyaan untuk host. Hasil dan sumber di `docs/content/verifikasi-fakta.md`. Jam buka dicek lagi seminggu sebelum trip.
+
+**Checklist 2 Des:**
+- [ ] A1 Verifikasi fakta [V]
+  - [ ] daftar 42 fakta dipilah: publik vs keputusan host
+  - [ ] riset fakta publik dengan sumber (subagen), ditinjau Opus
+  - [ ] teks yang keliru diperbaiki (EN + ID), `verifiedAt` diisi
+  - [ ] `docs/content/verifikasi-fakta.md` + daftar pertanyaan host
+  - [ ] content:check, unit, commit, push
+- [ ] B Sisa teknis PR #29
+  - [ ] B1 kompilasi shader panggung tanpa memblokir (diukur dulu; hanya dipasang bila mempercepat Lawu)
+  - [ ] B2 `build.worker.ts` mentah tidak ikut ke build
+  - [ ] B3 perekam film 3D dan `/canting/` mencatat suara Clawd
+  - [ ] B4 e2e Lawu yang flaky saat CPU penuh
+  - [ ] tes, commit, push
+- [ ] Penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger; token Google bila lewat 1 GB), PR, `CLAUDE.md`, HANDOFF
+
 ### Pertanyaan host 2 Des: "udah gw merge, cek handoff. apa planning selanjutnya?" — RENCANA DIKIRIM, MENUNGGU PILIHAN HOST
 
 **Kata host, kata demi kata:** "udah gw merge, cek handoff. apa planning selanjutnya?"
