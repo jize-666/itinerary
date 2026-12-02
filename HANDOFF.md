@@ -26,18 +26,24 @@ Tafsir Claude:
 1. Selesai: tujuh koreksi teks bersumber (soto ayam/sapi, QRIS di Klewer, lapak babi di sekitar Pasar Gede, pesawat Cengklik dilunakkan, "era kolonial" Ndoro Donker dihapus, serabi Notosuman tanpa varian pisang, sate buntel kambing); `verifiedAt` di Klewer, Pasar Gede, De Tjolomadoe, berangkat ke Lawu, Cetho, Sukuh, Grojogan Sewu, Ngarsopuro. Rincian, sumber, dan pertanyaan host di `docs/content/verifikasi-fakta.md`.
 2. Kendala: jaringan sesi menolak sebagian besar situs (WebFetch), jadi riset hanya dari ringkasan pencarian; tidak ada situs/IG resmi yang terbaca; **tidak satu pun warung punya sertifikat halal yang ditemukan**. Bentrok jadwal: Keraton buka 09.00 (slot 08.30), Tengkleng Bu Edi, Ndoro Donker (buka ±09.00, slot sarapan 06.45), salat Jumat sesudah Sukuh, Grojogan Sewu 75 mnt, Selat Mbak Lies tutup sebelum 18.30, Mangkunegaran Sabtu tutup ±13.00–14.30 (slot 14.00), Triwindu tutup ±16.00. Jadwal tidak diubah: urutan tempat = urutan panel film.
 3. Berikutnya: host memilih usulan jadwal (bagian A dokumen), mengisi keputusan (bagian B), dan mengonfirmasi halal dan jam (bagian C); lalu jadwal diubah dan dampaknya ke film Hari 2/3 dicek.
-- [ ] B Sisa teknis PR #29
+- [x] B Sisa teknis PR #29 (selesai 2 Des; B1 diukur dan tidak dipasang)
   - [x] B1 kompilasi shader panggung tanpa memblokir: **diukur, tidak membantu, tidak dipasang** (2 Des, Sonnet; ditinjau Opus)
     1. Diukur: HP 360×640 dpr 2, 4G tiruan 10/5 Mbit/s 100 ms, cache mati, server gzip, `/film/?stage=high#day-2`, data April, 3 run sebelum dan sesudah. `data-world-ready` median 6.896 → 6.688 ms (selisih 208 ms, di dalam derau antar-run 6.377–6.972); tugas panjang terbesar tetap ±3,2 dtk (hanya pindah dari render pertama ke compile).
     2. Sebab: Chromium container (SwiftShader) tidak punya `KHR_parallel_shader_compile`, jadi `compileAsync` three.js tetap sinkron di sini. Angka absolut lebih tinggi dari catatan 1 Des (4,7–4,9 dtk) karena viewport/dpr dan beban container berbeda. Skrip ukur: `scratchpad/b1/measure.cjs` + `serve.mjs` (hilang bersama container).
     3. Berikutnya: hanya bisa dibuktikan di perangkat yang punya ekstensi itu (Safari iOS, Chrome Android); jalan lain yang belum dicoba: memecah kompilasi per bagian, atau memanaskan shader panggung lebih awal.
-  - [ ] B2 `build.worker.ts` mentah tidak ikut ke build
+  - [x] B2 `build.worker.ts` mentah tidak ikut ke build (2 Des, Sonnet `4558c22` + Opus `f128c34`)
+    1. Selesai: skrip `build` = `next build && node scripts/build/prune-worker-sources.mjs`. Skrip menghapus `out/_next/static/media/*.worker.*.ts` (`build.worker`, `dioZip.worker`) hanya bila berkas itu cuma dirujuk modul aset Turbopack yang tak pernah di-require (worker sungguhan ada di `turbopack-worker-*.js`; `sw.js` tidak mem-precache `.ts`). Opus mengubah "gagal keras" jadi peringatan: pola yang tak dikenal (Next versi baru) membiarkan berkasnya, build/deploy tidak pernah gagal karena ini.
+    2. Bukti: build segar tanpa `.ts` di `out/`; jalur peringatan (rujukan palsu `e.r(id)`) dan jalur hapus diuji di salinan `out/`; e2e worker Lawu (tautan langsung) dan zip sembilan sudut maket lulus di desktop + iphone.
+    3. Berikutnya: sesudah naik versi Next.js, lihat log build (`prune-worker-sources: … dibiarkan`).
   - [x] B3 perekam film 3D dan `/canting/` mencatat suara Clawd (2 Des, Sonnet `7daf49d`; ditinjau Opus)
     1. Selesai: VOICE kini menyala di tur `canting` (hanya maket yang dimatikan: tanpa suara Clawd); satu `LANG` untuk halaman dan nama klip (canting `DIO_LANG`, film `FILM_LANG`); canting dibuka langsung, sakelar suara diklik sesudah `.cnt-root` siap, video mulai dari situ; `STOP_AFTER=<dtk video>` untuk bukti singkat; urutan campur di komentar pemakaian: mentah → `mix-batik.cjs` → `mix-voice.py`. Jalur VOICE film 3D ternyata sudah jalan.
     2. Bukti: canting (K 0,05, 14 dtk) 3 klip `en/clawd.hello`, `clawd.blow`, `clawd.cool` di 0/5,1/11,2 dtk, hush tepat, video akhir −16,2 LUFS; film 3D (`STAGE=high`, `clawd`, 6 dtk) `intro.0/1/2` tercatat, −15,8 LUFS; lint lulus. Catatan: di film 3D `intro.0` mulai ±1,5 dtk sebelum video (saat panggung dimuat), jadi awal klip itu terpotong di video.
     3. Berikutnya: video bersuara film 3D dan `/canting/` (HP ke chat, desktop ke ledger).
-  - [ ] B4 e2e Lawu yang flaky saat CPU penuh
-  - [ ] tes, commit, push
+  - [x] B4 e2e Lawu yang flaky saat CPU penuh (2 Des, Sonnet `7e1e08a`; ditinjau Opus)
+    1. Akar masalah: bukan tekan panah yang hilang. Tes "every stop lights in sequence, reverses, …" berisi ±36 langkah (3 dtk per langkah tanpa beban, 6–15 dtk saat CPU penuh) dalam batas 180 dtk; ia kehabisan waktu di tengah `next()`. Dipecah: maju, mundur dari stop terakhir (dibuka lewat `sessionStorage lakon.film.resume`, jalur "Kembali dari maket"), dan satu tes per bab tetangga. Asersi dan batas waktu tidak diubah, aplikasi tidak diubah.
+    2. Bukti: sebelum 2/2 gagal dengan 4 loop CPU + `--workers=2`; sesudah 3 kali berturut-turut 26/26 lulus dalam kondisi yang sama; Opus menjalankan ulang `lawu.spec.ts` 30/30 lulus. Lint, typecheck, unit 802/802.
+    3. Catatan: tes mundur memakai literal kunci `lakon.film.resume`; bila kunci itu diganti di `build-slides.ts`, spec ikut diganti.
+  - [x] tes (lint, typecheck, unit 802/802, build, e2e `lawu` 30/30 + zip maket 2/2), commit, push
 - [ ] Penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger; token Google bila lewat 1 GB), PR, `CLAUDE.md`, HANDOFF
 
 ### Pertanyaan host 2 Des: "udah gw merge, cek handoff. apa planning selanjutnya?" — RENCANA DIKIRIM, MENUNGGU PILIHAN HOST
