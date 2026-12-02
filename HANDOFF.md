@@ -1,11 +1,31 @@
 # HANDOFF
 
-Diperbarui 1 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #29 (permintaan host 1 Des) di-merge host 1 Des** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
+Diperbarui 2 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `9f9ddcc`) · **PR #29 dan #30 di-merge host 1 Des** · daftar tugas di `CLAUDE.md` habis: rencana usulan di bagian 0 paling atas, menunggu pilihan host
 Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md`. Keputusan desain: `docs/design/decisions.md`.
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
-### Temuan host sesudah PR #29 di-merge (1 Des, uji di perangkat) — SELESAI, PR #30 MENUNGGU HOST
+### Pertanyaan host 2 Des: "udah gw merge, cek handoff. apa planning selanjutnya?" — RENCANA DIKIRIM, MENUNGGU PILIHAN HOST
+
+**Kata host, kata demi kata:** "udah gw merge, cek handoff. apa planning selanjutnya?"
+
+Keadaan yang dicek 2 Des (belum ada kode yang dikerjakan):
+- PR #30 di-merge host 1 Des 17.37 UTC (squash `9f9ddcc`); semua commit branch kerja sudah ada di `main`. Branch kerja dimulai ulang dari `main` `9f9ddcc`.
+- Tidak ada PR terbuka di `itinerary` maupun `second-brain`.
+- Konten trip (`pnpm content:check`): 42 fakta [V] belum diverifikasi di 31 tempat singgah; 15 panel gallery tanpa foto (manifest foto kosong). Trip klien 7–11 April 2027, ±4 bulan lagi. Kontak host di `trip_private` sudah terisi sejak 14 Nov.
+- Ledger pratinjau: 97 berkas, 1019 MB belum di Drive, batas 1024 MB; satu video lagi melewati 1 GB. Token Google sudah kedaluwarsa (Drive menjawab 401).
+- Jize Zone: kejadian masih mengalir (7.914 baris, terakhir 2 Des 04.19 UTC). `quick-processor` dan `jz-diag` masih aktif di Supabase. Site URL/redirect login belum dicek dari sini.
+
+**Rencana usulan (host memilih urutannya):**
+- **A. Siap untuk trip April (disarankan lebih dulu).** Isi yang dilihat tamu sungguhan:
+  - A1. Verifikasi 42 fakta [V]: yang bisa dari sumber publik (tahun, sejarah, halal, jam buka umum) diriset (Haiku/Sonnet), dicek Opus, ditandai `verifiedAt`; yang butuh konfirmasi lapangan (jam buka April, aturan foto, alas kaki) jadi daftar pertanyaan untuk host ke tempatnya.
+  - A2. Foto 15 panel gallery: perlu keputusan host (foto sendiri, foto berlisensi bebas seperti Wikimedia Commons, atau tetap poster tipografi). Jalur manifest dari Tugas 6 sudah ada.
+- **B. Rapikan sisa teknis PR #29** (rencana B 1 Des yang tertunda), satu PR: kompilasi shader panggung tanpa memblokir bila terbukti mempercepat Lawu (sekarang 4,7–4,9 dtk di container), `build.worker.ts` mentah tidak ikut ke build, perekam film 3D dan `/canting/` mencatat suara Clawd (video bersuara), tes e2e Lawu yang flaky saat CPU penuh.
+- **C. Suara Clawd:** kalimat yang belum didengar ("Matur nuwun", "geli", "Batik", "Clawd" terdengar "Cloud") dibuat ulang satu per satu sesudah host menandai mana yang janggal.
+- **D. Jize Zone:** host mengisi Site URL dan redirect `https://jize-zone.vercel.app` di Supabase lalu mencoba login, menghapus `quick-processor` dan `jz-diag` dari dasbor, dan menyalakan Leaked Password Protection bila paketnya mendukung.
+- **Selalu:** host mencoba PR #30 di iPhone (Clawd mengantuk 4,5 dtk lalu tidur, "Eh! Aku nggak tidur kok!", gong judul dipukul berulang). Sebelum video pratinjau berikutnya, minta token Google lewat formulir aman, lalu `unggah`.
+
+### Temuan host sesudah PR #29 di-merge (1 Des, uji di perangkat) — SELESAI, PR #30 DI-MERGE HOST 1 DES
 
 PR #29 di-merge host 1 Des 10.14 UTC (squash `9028c3a`); branch kerja dimulai ulang dari `main` `9028c3a`.
 
