@@ -27,7 +27,10 @@ Tafsir Claude:
 2. Kendala: jaringan sesi menolak sebagian besar situs (WebFetch), jadi riset hanya dari ringkasan pencarian; tidak ada situs/IG resmi yang terbaca; **tidak satu pun warung punya sertifikat halal yang ditemukan**. Bentrok jadwal: Keraton buka 09.00 (slot 08.30), Tengkleng Bu Edi, Ndoro Donker (buka ±09.00, slot sarapan 06.45), salat Jumat sesudah Sukuh, Grojogan Sewu 75 mnt, Selat Mbak Lies tutup sebelum 18.30, Mangkunegaran Sabtu tutup ±13.00–14.30 (slot 14.00), Triwindu tutup ±16.00. Jadwal tidak diubah: urutan tempat = urutan panel film.
 3. Berikutnya: host memilih usulan jadwal (bagian A dokumen), mengisi keputusan (bagian B), dan mengonfirmasi halal dan jam (bagian C); lalu jadwal diubah dan dampaknya ke film Hari 2/3 dicek.
 - [ ] B Sisa teknis PR #29
-  - [ ] B1 kompilasi shader panggung tanpa memblokir (diukur dulu; hanya dipasang bila mempercepat Lawu)
+  - [x] B1 kompilasi shader panggung tanpa memblokir: **diukur, tidak membantu, tidak dipasang** (2 Des, Sonnet; ditinjau Opus)
+    1. Diukur: HP 360×640 dpr 2, 4G tiruan 10/5 Mbit/s 100 ms, cache mati, server gzip, `/film/?stage=high#day-2`, data April, 3 run sebelum dan sesudah. `data-world-ready` median 6.896 → 6.688 ms (selisih 208 ms, di dalam derau antar-run 6.377–6.972); tugas panjang terbesar tetap ±3,2 dtk (hanya pindah dari render pertama ke compile).
+    2. Sebab: Chromium container (SwiftShader) tidak punya `KHR_parallel_shader_compile`, jadi `compileAsync` three.js tetap sinkron di sini. Angka absolut lebih tinggi dari catatan 1 Des (4,7–4,9 dtk) karena viewport/dpr dan beban container berbeda. Skrip ukur: `scratchpad/b1/measure.cjs` + `serve.mjs` (hilang bersama container).
+    3. Berikutnya: hanya bisa dibuktikan di perangkat yang punya ekstensi itu (Safari iOS, Chrome Android); jalan lain yang belum dicoba: memecah kompilasi per bagian, atau memanaskan shader panggung lebih awal.
   - [ ] B2 `build.worker.ts` mentah tidak ikut ke build
   - [ ] B3 perekam film 3D dan `/canting/` mencatat suara Clawd
   - [ ] B4 e2e Lawu yang flaky saat CPU penuh
