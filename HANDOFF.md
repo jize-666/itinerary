@@ -47,9 +47,9 @@ Tafsir Claude:
 - [ ] Penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger; token Google bila lewat 1 GB), PR, `CLAUDE.md`, HANDOFF
   - [x] video dengar 9 kalimat Clawd yang belum didengar host (`clawd-dengar-hp.mp4`, 37 dtk, teks di layar) dikirim; ledger
   - [x] film 3D bersuara HP, ID (`film3d-suara-id-hp.mp4`, 83 dtk, tur `clawd`, High, −16 LUFS, 15 klip) dikirim; ledger
-  - [ ] `/canting/` bersuara HP, EN (suara membatik + Clawd)
+  - [x] `/canting/` bersuara HP, EN (`canting-suara-en-hp.mp4`, 74 dtk, 11 klip Clawd + suara membatik, −15,3 LUFS) dikirim; ledger. Temuan lama: di HP gelembung Clawd menutupi judul halaman canting.
   - [ ] versi desktop keduanya langsung ke ledger (aturan host 1 Des)
-  - [ ] **Ledger lewat 1 GB (2 Des, sesudah video 3D): host diingatkan; formulir token Google (`www.googleapis.com`) ditolak dari formulir, tidak diminta ulang.** Host mengisi token baru (OAuth Playground, Drive API v3) di pengaturan lingkungan "itinerary" → network secret `www.googleapis.com`, lalu Claude menjalankan `python3 scripts/preview/drive-upload.py unggah 1H-wMJltMnVnX2oJFjLQ9BkaTMVSHJCiX`.
+  - [ ] **Ledger lewat 1 GB (2 Des, sesudah video 3D): host diingatkan; formulir token Google (`www.googleapis.com`) ditolak (host: "lupa gw token nya"); langkah OAuth Playground dikirim di chat, formulir dibuka lagi begitu host bilang token siap.** Dari 99 berkas di antrean, 79 (949,6 MB) masih ada di disk; sisanya hilang bersama container lama. Host mengisi token baru (OAuth Playground, Drive API v3) di pengaturan lingkungan "itinerary" → network secret `www.googleapis.com`, lalu Claude menjalankan `python3 scripts/preview/drive-upload.py unggah 1H-wMJltMnVnX2oJFjLQ9BkaTMVSHJCiX`.
 
 ### Pertanyaan host 2 Des: "udah gw merge, cek handoff. apa planning selanjutnya?" — RENCANA DIKIRIM, MENUNGGU PILIHAN HOST
 

@@ -26,7 +26,7 @@
 
 ## Daftar tugas (kerjakan urut)
 
-Diperbarui 2 Des 2026 (PR #12–#30 di-merge; Tugas 1–13 dan audit host 27 Nov selesai; daftar habis, rencana usulan A–D di `HANDOFF.md` bagian 0, tanya host sebelum lanjut). Di luar urutan, atas arahan host 18 Nov malam ("bukan suara. supabase, connect in"): Jize Zone v2 tersambung ke Supabase "live-second-brain" dan tayang di https://jize-zone.vercel.app; tinggal URL login di Supabase (`HANDOFF.md` bagian 0). Suara Clawd 39 klip EN dan gong datar film 2,5D selesai 19 Nov, PR menunggu host. Tugas 9 (Diorama Solo) selesai 19 Nov: diorama dari Codex dipasang di `/diorama/` (PR #20). Tugas 10–12 diserahkan ke Codex lewat PRD di `docs/handoff/` (19 Nov); Claude memasang hasilnya.
+Diperbarui 2 Des 2026 (PR #12–#30 di-merge; Tugas 1–14 dan audit host 27 Nov selesai; Tugas 14 = A1 + B dari rencana A–D, PR menunggu host; daftar habis, tanya host sebelum lanjut). Di luar urutan, atas arahan host 18 Nov malam ("bukan suara. supabase, connect in"): Jize Zone v2 tersambung ke Supabase "live-second-brain" dan tayang di https://jize-zone.vercel.app; tinggal URL login di Supabase (`HANDOFF.md` bagian 0). Suara Clawd 39 klip EN dan gong datar film 2,5D selesai 19 Nov, PR menunggu host. Tugas 9 (Diorama Solo) selesai 19 Nov: diorama dari Codex dipasang di `/diorama/` (PR #20). Tugas 10–12 diserahkan ke Codex lewat PRD di `docs/handoff/` (19 Nov); Claude memasang hasilnya.
 
 - [x] **1. Selesaikan revisi film 2D.** ✅ 11 Nov 2026. Catatan audit host (tes langsung, 11 Nov): siklus waktu di gallery belum rapi dan belum mulus. Yang diminta dan sudah dikerjakan:
   - Matahari muncul perlahan mulai dari jadwal pertama setelah sarapan.
@@ -191,6 +191,11 @@ Aturan tambahan dari host (12 Nov, sesudah Tugas 5):
   - [x] **13.2 Loading maket** ✅ 1 Des 2026. Renderer, adegan, dan shader maket dipanaskan selama tirai menutup lalu diadopsi; klik → tirai terbuka penuh 3,25–3,42 → 2,5 dtk di renderer perangkat lunak. Sisa: uji di iPhone asli.
   - [x] **13.3 Ngebatik di `/canting/`** ✅ 1 Des 2026. Lintasan GPU dan raycast yang sia-sia saat menggores dibuang (piksel sama); frame median saat menggores di renderer perangkat lunak 466 → 100 ms. Sisa: uji di iPhone asli.
   - [x] **13.4 Suara Clawd ElevenLabs** ✅ 1 Des 2026 (host: "ganti suara clawd, pakai Damayanti v4 dari elevenlabs, semuanya. inggrisnya kamu bebas isi (beda VO gapapa)", "kasih ekspresi suara nya juga"): 126 klip `eleven_v4` dengan tag ekspresi, ID Damayanti, EN Ayla, di film 3D, 2,5D, dan `/canting/`; biip jadi cadangan. Rinciannya: `docs/design/decisions.md` bagian "Suara Clawd ElevenLabs (1 Des)". Sisa: host mendengar; kalimat yang janggal dibuat ulang satu per satu.
+
+- [x] **14. Rencana sesudah daftar habis (host 2 Des: "yo, kerjakan", atas usulan A–D).** ✅ 2 Des 2026 untuk A1 dan B; rincian dan checklist di `HANDOFF.md` bagian 0.
+  - [x] **A1 Verifikasi fakta [V]:** tujuh koreksi teks bersumber, `verifiedAt` di delapan tempat (31 → 23 tempat belum terverifikasi); hasil, sumber, bentrok jadwal, dan pertanyaan host di `docs/content/verifikasi-fakta.md`. Riset hanya dari ringkasan pencarian (jaringan sesi menolak sebagian besar situs); tidak ada sertifikat halal warung yang ditemukan.
+  - [x] **B Sisa teknis PR #29:** B1 `compileAsync` panggung diukur dan tidak dipasang (container tanpa `KHR_parallel_shader_compile`, selisih di dalam derau); B2 sumber worker mentah dibuang dari build (peringatan, bukan gagal, bila pola Turbopack berubah); B3 perekam mencatat suara Clawd di `/canting/` dan film 3D; B4 e2e Lawu dipecah supaya muat batas waktu saat CPU penuh.
+  - Sisa, menunggu host: jadwal yang bentrok dan keputusan warung/penerbangan (bagian A–C dokumen verifikasi; jadwal = urutan panel film, jadi dampaknya ke film dicek saat diubah); A2 sumber foto gallery; C kalimat suara Clawd yang janggal (video dengar 9 kalimat dikirim); D Jize Zone di dasbor Supabase; token Google untuk unggah ledger (> 1 GB).
 
 Panduan merge untuk host ada di `HANDOFF.md` bagian 5.
 
