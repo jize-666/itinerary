@@ -32,7 +32,10 @@ Tafsir Claude:
     2. Sebab: Chromium container (SwiftShader) tidak punya `KHR_parallel_shader_compile`, jadi `compileAsync` three.js tetap sinkron di sini. Angka absolut lebih tinggi dari catatan 1 Des (4,7–4,9 dtk) karena viewport/dpr dan beban container berbeda. Skrip ukur: `scratchpad/b1/measure.cjs` + `serve.mjs` (hilang bersama container).
     3. Berikutnya: hanya bisa dibuktikan di perangkat yang punya ekstensi itu (Safari iOS, Chrome Android); jalan lain yang belum dicoba: memecah kompilasi per bagian, atau memanaskan shader panggung lebih awal.
   - [ ] B2 `build.worker.ts` mentah tidak ikut ke build
-  - [ ] B3 perekam film 3D dan `/canting/` mencatat suara Clawd
+  - [x] B3 perekam film 3D dan `/canting/` mencatat suara Clawd (2 Des, Sonnet `7daf49d`; ditinjau Opus)
+    1. Selesai: VOICE kini menyala di tur `canting` (hanya maket yang dimatikan: tanpa suara Clawd); satu `LANG` untuk halaman dan nama klip (canting `DIO_LANG`, film `FILM_LANG`); canting dibuka langsung, sakelar suara diklik sesudah `.cnt-root` siap, video mulai dari situ; `STOP_AFTER=<dtk video>` untuk bukti singkat; urutan campur di komentar pemakaian: mentah → `mix-batik.cjs` → `mix-voice.py`. Jalur VOICE film 3D ternyata sudah jalan.
+    2. Bukti: canting (K 0,05, 14 dtk) 3 klip `en/clawd.hello`, `clawd.blow`, `clawd.cool` di 0/5,1/11,2 dtk, hush tepat, video akhir −16,2 LUFS; film 3D (`STAGE=high`, `clawd`, 6 dtk) `intro.0/1/2` tercatat, −15,8 LUFS; lint lulus. Catatan: di film 3D `intro.0` mulai ±1,5 dtk sebelum video (saat panggung dimuat), jadi awal klip itu terpotong di video.
+    3. Berikutnya: video bersuara film 3D dan `/canting/` (HP ke chat, desktop ke ledger).
   - [ ] B4 e2e Lawu yang flaky saat CPU penuh
   - [ ] tes, commit, push
 - [ ] Penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger; token Google bila lewat 1 GB), PR, `CLAUDE.md`, HANDOFF
