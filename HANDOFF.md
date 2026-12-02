@@ -15,12 +15,17 @@ Tafsir Claude:
 - A1: 42 fakta di 31 tempat singgah dibagi dua. (1) Fakta publik (jam buka, tahun, aturan foto, jarak tempuh, titik pandang) diriset subagen dengan sumber, ditinjau Opus, teks yang keliru diperbaiki, `verifiedAt` diisi untuk tempat yang semua faktanya terbukti. (2) Keputusan host (warung terpilih, penerbangan, guesthouse Q6, rider Q5, bioskop Q4, alergi pisang) tidak bisa diriset: jadi daftar pertanyaan untuk host. Hasil dan sumber di `docs/content/verifikasi-fakta.md`. Jam buka dicek lagi seminggu sebelum trip.
 
 **Checklist 2 Des:**
-- [ ] A1 Verifikasi fakta [V]
-  - [ ] daftar 42 fakta dipilah: publik vs keputusan host
-  - [ ] riset fakta publik dengan sumber (subagen), ditinjau Opus
-  - [ ] teks yang keliru diperbaiki (EN + ID), `verifiedAt` diisi
-  - [ ] `docs/content/verifikasi-fakta.md` + daftar pertanyaan host
-  - [ ] content:check, unit, commit, push
+- [x] A1 Verifikasi fakta [V] (selesai 2 Des; menunggu host untuk jadwal, warung, dan konfirmasi halal)
+  - [x] daftar 42 fakta dipilah: publik vs keputusan host
+  - [x] riset fakta publik dengan sumber (3 subagen Sonnet, per hari), ditinjau Opus; jam matahari dihitung ulang Opus
+  - [x] teks yang keliru diperbaiki (EN + ID, 7 tempat), `verifiedAt` di 8 tempat
+  - [x] `docs/content/verifikasi-fakta.md` + daftar pertanyaan host
+  - [x] content:check (stop belum terverifikasi 31 → 23), unit 802/802, commit, push
+
+**A1 — SELESAI 2 Des** (Sonnet meriset, Opus meninjau dan mengubah konten):
+1. Selesai: tujuh koreksi teks bersumber (soto ayam/sapi, QRIS di Klewer, lapak babi di sekitar Pasar Gede, pesawat Cengklik dilunakkan, "era kolonial" Ndoro Donker dihapus, serabi Notosuman tanpa varian pisang, sate buntel kambing); `verifiedAt` di Klewer, Pasar Gede, De Tjolomadoe, berangkat ke Lawu, Cetho, Sukuh, Grojogan Sewu, Ngarsopuro. Rincian, sumber, dan pertanyaan host di `docs/content/verifikasi-fakta.md`.
+2. Kendala: jaringan sesi menolak sebagian besar situs (WebFetch), jadi riset hanya dari ringkasan pencarian; tidak ada situs/IG resmi yang terbaca; **tidak satu pun warung punya sertifikat halal yang ditemukan**. Bentrok jadwal: Keraton buka 09.00 (slot 08.30), Tengkleng Bu Edi, Ndoro Donker (buka ±09.00, slot sarapan 06.45), salat Jumat sesudah Sukuh, Grojogan Sewu 75 mnt, Selat Mbak Lies tutup sebelum 18.30, Mangkunegaran Sabtu tutup ±13.00–14.30 (slot 14.00), Triwindu tutup ±16.00. Jadwal tidak diubah: urutan tempat = urutan panel film.
+3. Berikutnya: host memilih usulan jadwal (bagian A dokumen), mengisi keputusan (bagian B), dan mengonfirmasi halal dan jam (bagian C); lalu jadwal diubah dan dampaknya ke film Hari 2/3 dicek.
 - [ ] B Sisa teknis PR #29
   - [ ] B1 kompilasi shader panggung tanpa memblokir (diukur dulu; hanya dipasang bila mempercepat Lawu)
   - [ ] B2 `build.worker.ts` mentah tidak ikut ke build
