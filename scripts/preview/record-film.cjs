@@ -54,6 +54,16 @@
 // Sesudahnya: node scripts/preview/mix-beep.cjs <video.mp4> <biip.json> <keluaran.mp4>. Web Audio halaman berjalan
 // dengan jam nyata (tidak ikut diperlambat), jadi biipnya dibangkitkan ulang offline dari beep-synth.ts.
 // Contoh: STAGE=static BEEP=biip.json node scripts/preview/record-film.cjs data.json film.mp4 desktop 0.25 clawd
+// STOP_AFTER=<detik video> menutup rekaman lebih awal (video dan JSON suara tetap rapi).
+// Suara Clawd di /canting/ dan film 3D (B3): VOICE=/BEEP= juga menyala di tur canting (halaman dibuka langsung, sakelar suara
+// diklik sesudah halaman siap; bahasa halaman dan klip = DIO_LANG, bawaan en). Urutan campur yang benar: video mentah →
+// mix-batik.cjs (suara membatik) → mix-voice.py (suara Clawd, mencampur dengan audio yang sudah ada); mix-beep.cjs dan
+// mix-voice.py boleh menyusul dalam urutan apa pun karena keduanya mencampur. Contoh canting bersuara penuh:
+//   SOUND=batik.json VOICE=voice.json DIO_LANG=en node scripts/preview/record-film.cjs data.json mentah.mp4 desktop 0.03 canting
+//   node scripts/preview/mix-batik.cjs mentah.mp4 batik.json satu.mp4
+//   python3 -I scripts/preview/mix-voice.py . satu.mp4 voice.json akhir.mp4
+// Film 3D bersuara: STAGE=high VOICE=voice.json FILM_LANG=en node scripts/preview/record-film.cjs data.json mentah.mp4 desktop 0.02 clawd
+//   python3 -I scripts/preview/mix-voice.py . mentah.mp4 voice.json akhir.mp4   (klip yang mulai sebelum video, saat panggung dimuat, dipotong awalnya)
 // Suara membatik (Tugas 11.4): SOUND=<batik.json> menyalakan sakelar suara sebelum kamera berjalan dan mencatat kadar dan
 // bunyi sekali dari batik-sound.ts (waktu VIDEO); sesudahnya node scripts/preview/mix-batik.cjs <video> <batik.json> <keluaran>.
 // KEEP_OUT=<kain.jpg> (tur canting) menyimpan salinan kain jadi dari IndexedDB; CLOTH=<kain.jpg> menaruhnya di
@@ -84,7 +94,10 @@ const fs = require('fs');
   const base = device === 'hp916' ? { ...devices['iPhone 14 Pro'], viewport: { width: 360, height: 640 }, screen: { width: 360, height: 640 } } : phone ? { ...devices['iPhone 14 Pro'] } : { viewport: { width: 1280, height: 720 } };
   const dio = tour === 'diorama';
   const cant = tour === 'canting';
-  const VOICE = dio || cant ? '' : process.env.BEEP || process.env.VOICE || ''; // BEEP=<biip.json> (VOICE = nama lama)
+  // Suara Clawd dicatat di film dan /canting/ (guide.ts memutar klipnya); maket tidak punya suara Clawd, jadi dimatikan.
+  const VOICE = dio ? '' : process.env.BEEP || process.env.VOICE || ''; // BEEP=<biip.json> (VOICE = nama lama)
+  // Satu bahasa untuk halaman dan nama klip (public/audio/clawd/<lang>/): tur canting/diorama memakai DIO_LANG, film FILM_LANG.
+  const LANG = (dio || cant ? process.env.DIO_LANG || process.env.FILM_LANG : process.env.FILM_LANG) || 'en';
   const SOUND = process.env.SOUND || '';
   const b = await chromium.launch({ args: [`--force-device-scale-factor=${dpr}`, ...(VOICE || SOUND ? ['--autoplay-policy=no-user-gesture-required'] : [])] });
   const ctx = await b.newContext({ ...base, deviceScaleFactor: dpr });
@@ -127,7 +140,7 @@ const fs = require('fs');
       window.__clawdBeep = (tone) => window.__beepEv(tone);
       // suara Clawd (klip ElevenLabs): audioStatus.voice/hush memanggil ini; name = "<lang>/<klip>" untuk mix-voice.py
       window.__clawdVoice = (e) => window.__voiceEv(e.type, e.url ? e.url.replace(/^.*\/audio\/clawd\//, '').replace(/\.mp3$/, '') : '');
-    }, process.env.FILM_LANG || 'en'); // FILM_LANG=id: film dan suara Clawd berbahasa Indonesia (Damayanti)
+    }, LANG); // FILM_LANG=id (canting: DIO_LANG=id): film dan suara Clawd berbahasa Indonesia (Damayanti)
   }
   /**
    * Suara membatik (Tugas 11.4, SOUND=<batik.json>): kadar dan bunyi sekali dari batik-sound.ts dicatat dengan jam
@@ -213,13 +226,13 @@ const fs = require('fs');
   rolling = dio || cant ? false : VOICE ? false : !STAGE || STAGE === 'static';
   await cdp.send('Animation.enable');
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: Math.round(width * dpr), maxHeight: Math.round(height * dpr), everyNthFrame: 1 });
-  if (dio || cant) await ctx.addInitScript((l) => { try { localStorage.setItem('lakon.lang', l); localStorage.removeItem('lakon.canting.v1'); } catch {} }, process.env.DIO_LANG || 'en');
+  if (dio || cant) await ctx.addInitScript((l) => { try { localStorage.setItem('lakon.lang', l); localStorage.removeItem('lakon.canting.v1'); } catch {} }, LANG);
   const query = [STAGE ? `stage=${STAGE}` : '', process.env.QUERY || ''].filter(Boolean).join('&');
   const hash = ['gallery', 'judul', 'kitar', 'dimensi', 'maket', 'kantuk', 'gongjudul'].includes(tour) ? '#day-1' : tour === 'kamera' ? '#day-2' : tour === 'batik' ? '#day-3' : tour === 'tiket' ? '#epilogue' : '';
   const dioQuery = ['tur=1', `q=${process.env.DIO_Q || 'high'}`, process.env.QUERY || ''].filter(Boolean).join('&');
   const cantQuery = [`q=${process.env.CANT_Q || 'high'}`, process.env.QUERY || ''].filter(Boolean).join('&');
   const filmUrl = dio ? `/diorama/?${dioQuery}` : cant ? `/canting/?${cantQuery}` : `/film/${query ? `?${query}` : ''}${hash}`;
-  if (VOICE) {
+  if (VOICE && !cant) {
     // bersuara: mulai dari beranda dan tekan "Begin the lakon" seperti tamu (itu yang menyalakan suara). Navigasi
     // klien ke /film/ membuang query dan hash, jadi pushState/replaceState menambahkannya kembali.
     // query (mis. ?stage=high) sudah ada di beranda: StageMount membaca location.search saat film dipasang, sebelum
@@ -252,13 +265,13 @@ const fs = require('fs');
     await t.waitFor({ timeout: 60000 / K });
     if ((await t.getAttribute('aria-pressed')) !== 'true') await t.click();
   };
-  if (SOUND && !VOICE && !cant) await soundOn();
+  if (SOUND && !VOICE && !cant) await soundOn(); // canting: soundOn di tur itu sendiri, sesudah halaman siap
   if (!dio && !cant && STAGE && STAGE !== 'static') {
     // tunggu kanvas 3D tampil penuh, lalu mulai video dari sini (bukan dari layar muat)
     await p.waitForSelector('.film[data-stage="on"]', { timeout: 600000 });
     rolling = true;
   }
-  if (VOICE) rolling = true;
+  if (VOICE && !cant) rolling = true; // canting: rolling baru menyala sesudah .cnt-root siap
   /** Akhiri rekaman: tutup aliran ke ffmpeg dan laporkan. */
   const finish = async () => {
     await cdp.send('Page.stopScreencast');
@@ -270,11 +283,22 @@ const fs = require('fs');
     await b.close();
   };
 
+  // STOP_AFTER=<detik video>: hentikan rekaman lebih awal (bukti singkat, pemeriksaan suara); video dan catatan suara ditutup rapi.
+  if (+process.env.STOP_AFTER) {
+    process.on('unhandledRejection', () => {}); // tur yang sedang menunggu ikut gagal saat peramban ditutup: wajar
+    const stopper = setInterval(async () => {
+      if (written / FPS < +process.env.STOP_AFTER) return;
+      clearInterval(stopper);
+      await finish();
+      process.exit(0);
+    }, 500);
+  }
+
   if (cant) {
     // halaman membatik /canting/ (Tugas 11.2): menggambar bebas, celup canting, pola kawung, nila, mbironi, soga,
     // lorod, simpan. Semua jeda dalam waktu virtual, jadi kejadian pointer rapat seperti tangan sungguhan.
     await p.waitForSelector('.cnt-root[data-ready="true"]', { timeout: 600000 });
-    if (SOUND) await soundOn();
+    if (SOUND || VOICE) await soundOn(); // sakelar suara: klip Clawd (VOICE) dan suara membatik (SOUND) butuh suara menyala
     rolling = true;
     p.on('dialog', (d) => d.accept()); // "Mulai lagi?"
     const box = async () => {

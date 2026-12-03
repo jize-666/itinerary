@@ -1,11 +1,83 @@
 # HANDOFF
 
-Diperbarui 1 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `5884fc6`) · **PR #29 (permintaan host 1 Des) di-merge host 1 Des** · daftar tugas di `CLAUDE.md` habis: tanya host sebelum lanjut
+Diperbarui 2 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `9f9ddcc`) · **PR #29 dan #30 di-merge host 1 Des** · daftar tugas di `CLAUDE.md` habis: rencana usulan di bagian 0 paling atas, menunggu pilihan host
 Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md`. Keputusan desain: `docs/design/decisions.md`.
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
 
-### Temuan host sesudah PR #29 di-merge (1 Des, uji di perangkat) — SELESAI, PR #30 MENUNGGU HOST
+### MULAI DI SINI (sesudah PR #31 dibuka, 2 Des)
+
+1. **Selesai:** A1 (verifikasi fakta trip April) dan B (sisa teknis PR #29) di PR #31 (https://github.com/jize-666/itinerary/pull/31), Squash and merge, tanpa konflik dengan `main`. Rincian di checklist di bawah.
+2. **Hasil tes / kendala:** lint, typecheck, unit 802/802, content:check, build; e2e `lawu` 30/30 dan zip maket 2/2. Riset fakta hanya dari ringkasan pencarian; tidak ada sertifikat halal warung yang ditemukan. B1 tidak dipasang (tidak terbukti di container). Ledger pratinjau lewat 1 GB; token Google belum ada (host lupa caranya; langkah OAuth Playground dikirim di chat).
+3. **Langkah berikutnya (host):** pilih usulan jadwal dan isi keputusan di `docs/content/verifikasi-fakta.md` (bagian A–C); jawab sumber foto gallery (A2); tandai nomor kalimat Clawd yang janggal dari video dengar (C); Supabase Jize Zone (D); token Google lalu Claude menjalankan `unggah`. Sesudah host menjawab: ubah jadwal (cek dampak ke panel film Hari 2/3), buat ulang klip yang ditandai.
+
+### Perintah host 2 Des: "yo, kerjakan" — SELESAI (A1 + B), PR #31 MENUNGGU HOST
+
+**Kata host, kata demi kata:** "yo, kerjakan" (menjawab rencana A–D di bawah, yang menyarankan A1 dan B lebih dulu).
+
+Tafsir Claude:
+- Dikerjakan sekarang: **A1** (verifikasi fakta [V]) dan **B** (sisa teknis PR #29). A2 (foto) menunggu jawaban host soal sumber foto; C menunggu host menandai kalimat suara yang janggal; D di dasbor Supabase oleh host.
+- Satu PR, bukan dua: sesi ini hanya boleh push ke branch kerja `claude/admiring-noether-tbqvap`. A1 dan B tetap commit terpisah.
+- A1: 42 fakta di 31 tempat singgah dibagi dua. (1) Fakta publik (jam buka, tahun, aturan foto, jarak tempuh, titik pandang) diriset subagen dengan sumber, ditinjau Opus, teks yang keliru diperbaiki, `verifiedAt` diisi untuk tempat yang semua faktanya terbukti. (2) Keputusan host (warung terpilih, penerbangan, guesthouse Q6, rider Q5, bioskop Q4, alergi pisang) tidak bisa diriset: jadi daftar pertanyaan untuk host. Hasil dan sumber di `docs/content/verifikasi-fakta.md`. Jam buka dicek lagi seminggu sebelum trip.
+
+**Checklist 2 Des:**
+- [x] A1 Verifikasi fakta [V] (selesai 2 Des; menunggu host untuk jadwal, warung, dan konfirmasi halal)
+  - [x] daftar 42 fakta dipilah: publik vs keputusan host
+  - [x] riset fakta publik dengan sumber (3 subagen Sonnet, per hari), ditinjau Opus; jam matahari dihitung ulang Opus
+  - [x] teks yang keliru diperbaiki (EN + ID, 7 tempat), `verifiedAt` di 8 tempat
+  - [x] `docs/content/verifikasi-fakta.md` + daftar pertanyaan host
+  - [x] content:check (stop belum terverifikasi 31 → 23), unit 802/802, commit, push
+
+**A1 — SELESAI 2 Des** (Sonnet meriset, Opus meninjau dan mengubah konten):
+1. Selesai: tujuh koreksi teks bersumber (soto ayam/sapi, QRIS di Klewer, lapak babi di sekitar Pasar Gede, pesawat Cengklik dilunakkan, "era kolonial" Ndoro Donker dihapus, serabi Notosuman tanpa varian pisang, sate buntel kambing); `verifiedAt` di Klewer, Pasar Gede, De Tjolomadoe, berangkat ke Lawu, Cetho, Sukuh, Grojogan Sewu, Ngarsopuro. Rincian, sumber, dan pertanyaan host di `docs/content/verifikasi-fakta.md`.
+2. Kendala: jaringan sesi menolak sebagian besar situs (WebFetch), jadi riset hanya dari ringkasan pencarian; tidak ada situs/IG resmi yang terbaca; **tidak satu pun warung punya sertifikat halal yang ditemukan**. Bentrok jadwal: Keraton buka 09.00 (slot 08.30), Tengkleng Bu Edi, Ndoro Donker (buka ±09.00, slot sarapan 06.45), salat Jumat sesudah Sukuh, Grojogan Sewu 75 mnt, Selat Mbak Lies tutup sebelum 18.30, Mangkunegaran Sabtu tutup ±13.00–14.30 (slot 14.00), Triwindu tutup ±16.00. Jadwal tidak diubah: urutan tempat = urutan panel film.
+3. Berikutnya: host memilih usulan jadwal (bagian A dokumen), mengisi keputusan (bagian B), dan mengonfirmasi halal dan jam (bagian C); lalu jadwal diubah dan dampaknya ke film Hari 2/3 dicek.
+- [x] B Sisa teknis PR #29 (selesai 2 Des; B1 diukur dan tidak dipasang)
+  - [x] B1 kompilasi shader panggung tanpa memblokir: **diukur, tidak membantu, tidak dipasang** (2 Des, Sonnet; ditinjau Opus)
+    1. Diukur: HP 360×640 dpr 2, 4G tiruan 10/5 Mbit/s 100 ms, cache mati, server gzip, `/film/?stage=high#day-2`, data April, 3 run sebelum dan sesudah. `data-world-ready` median 6.896 → 6.688 ms (selisih 208 ms, di dalam derau antar-run 6.377–6.972); tugas panjang terbesar tetap ±3,2 dtk (hanya pindah dari render pertama ke compile).
+    2. Sebab: Chromium container (SwiftShader) tidak punya `KHR_parallel_shader_compile`, jadi `compileAsync` three.js tetap sinkron di sini. Angka absolut lebih tinggi dari catatan 1 Des (4,7–4,9 dtk) karena viewport/dpr dan beban container berbeda. Skrip ukur: `scratchpad/b1/measure.cjs` + `serve.mjs` (hilang bersama container).
+    3. Berikutnya: hanya bisa dibuktikan di perangkat yang punya ekstensi itu (Safari iOS, Chrome Android); jalan lain yang belum dicoba: memecah kompilasi per bagian, atau memanaskan shader panggung lebih awal.
+  - [x] B2 `build.worker.ts` mentah tidak ikut ke build (2 Des, Sonnet `4558c22` + Opus `f128c34`)
+    1. Selesai: skrip `build` = `next build && node scripts/build/prune-worker-sources.mjs`. Skrip menghapus `out/_next/static/media/*.worker.*.ts` (`build.worker`, `dioZip.worker`) hanya bila berkas itu cuma dirujuk modul aset Turbopack yang tak pernah di-require (worker sungguhan ada di `turbopack-worker-*.js`; `sw.js` tidak mem-precache `.ts`). Opus mengubah "gagal keras" jadi peringatan: pola yang tak dikenal (Next versi baru) membiarkan berkasnya, build/deploy tidak pernah gagal karena ini.
+    2. Bukti: build segar tanpa `.ts` di `out/`; jalur peringatan (rujukan palsu `e.r(id)`) dan jalur hapus diuji di salinan `out/`; e2e worker Lawu (tautan langsung) dan zip sembilan sudut maket lulus di desktop + iphone.
+    3. Berikutnya: sesudah naik versi Next.js, lihat log build (`prune-worker-sources: … dibiarkan`).
+  - [x] B3 perekam film 3D dan `/canting/` mencatat suara Clawd (2 Des, Sonnet `7daf49d`; ditinjau Opus)
+    1. Selesai: VOICE kini menyala di tur `canting` (hanya maket yang dimatikan: tanpa suara Clawd); satu `LANG` untuk halaman dan nama klip (canting `DIO_LANG`, film `FILM_LANG`); canting dibuka langsung, sakelar suara diklik sesudah `.cnt-root` siap, video mulai dari situ; `STOP_AFTER=<dtk video>` untuk bukti singkat; urutan campur di komentar pemakaian: mentah → `mix-batik.cjs` → `mix-voice.py`. Jalur VOICE film 3D ternyata sudah jalan.
+    2. Bukti: canting (K 0,05, 14 dtk) 3 klip `en/clawd.hello`, `clawd.blow`, `clawd.cool` di 0/5,1/11,2 dtk, hush tepat, video akhir −16,2 LUFS; film 3D (`STAGE=high`, `clawd`, 6 dtk) `intro.0/1/2` tercatat, −15,8 LUFS; lint lulus. Catatan: di film 3D `intro.0` mulai ±1,5 dtk sebelum video (saat panggung dimuat), jadi awal klip itu terpotong di video.
+    3. Berikutnya: video bersuara film 3D dan `/canting/` (HP ke chat, desktop ke ledger).
+  - [x] B4 e2e Lawu yang flaky saat CPU penuh (2 Des, Sonnet `7e1e08a`; ditinjau Opus)
+    1. Akar masalah: bukan tekan panah yang hilang. Tes "every stop lights in sequence, reverses, …" berisi ±36 langkah (3 dtk per langkah tanpa beban, 6–15 dtk saat CPU penuh) dalam batas 180 dtk; ia kehabisan waktu di tengah `next()`. Dipecah: maju, mundur dari stop terakhir (dibuka lewat `sessionStorage lakon.film.resume`, jalur "Kembali dari maket"), dan satu tes per bab tetangga. Asersi dan batas waktu tidak diubah, aplikasi tidak diubah.
+    2. Bukti: sebelum 2/2 gagal dengan 4 loop CPU + `--workers=2`; sesudah 3 kali berturut-turut 26/26 lulus dalam kondisi yang sama; Opus menjalankan ulang `lawu.spec.ts` 30/30 lulus. Lint, typecheck, unit 802/802.
+    3. Catatan: tes mundur memakai literal kunci `lakon.film.resume`; bila kunci itu diganti di `build-slides.ts`, spec ikut diganti.
+  - [x] tes (lint, typecheck, unit 802/802, build, e2e `lawu` 30/30 + zip maket 2/2), commit, push
+- [ ] Penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger; token Google bila lewat 1 GB), PR, `CLAUDE.md`, HANDOFF
+  - [x] video dengar 9 kalimat Clawd yang belum didengar host (`clawd-dengar-hp.mp4`, 37 dtk, teks di layar) dikirim; ledger
+  - [x] film 3D bersuara HP, ID (`film3d-suara-id-hp.mp4`, 83 dtk, tur `clawd`, High, −16 LUFS, 15 klip) dikirim; ledger
+  - [x] `/canting/` bersuara HP, EN (`canting-suara-en-hp.mp4`, 74 dtk, 11 klip Clawd + suara membatik, −15,3 LUFS) dikirim; ledger. Temuan lama: di HP gelembung Clawd menutupi judul halaman canting.
+  - [x] versi desktop keduanya langsung ke ledger (aturan host 1 Des)
+  - [ ] **Ledger lewat 1 GB (2 Des, sesudah video 3D): host diingatkan; formulir token Google (`www.googleapis.com`) ditolak (host: "lupa gw token nya"); langkah OAuth Playground dikirim di chat, formulir dibuka lagi begitu host bilang token siap.** Antrean kini 102 berkas (1.145,2 MB); dari 99 berkas sebelum dua video desktop, 79 (949,6 MB) masih ada di disk; sisanya hilang bersama container lama. Host mengisi token baru (OAuth Playground, Drive API v3) di pengaturan lingkungan "itinerary" → network secret `www.googleapis.com`, lalu Claude menjalankan `python3 scripts/preview/drive-upload.py unggah 1H-wMJltMnVnX2oJFjLQ9BkaTMVSHJCiX`.
+
+### Pertanyaan host 2 Des: "udah gw merge, cek handoff. apa planning selanjutnya?" — RENCANA DIKIRIM, MENUNGGU PILIHAN HOST
+
+**Kata host, kata demi kata:** "udah gw merge, cek handoff. apa planning selanjutnya?"
+
+Keadaan yang dicek 2 Des (belum ada kode yang dikerjakan):
+- PR #30 di-merge host 1 Des 17.37 UTC (squash `9f9ddcc`); semua commit branch kerja sudah ada di `main`. Branch kerja dimulai ulang dari `main` `9f9ddcc`.
+- Tidak ada PR terbuka di `itinerary` maupun `second-brain`.
+- Konten trip (`pnpm content:check`): 42 fakta [V] belum diverifikasi di 31 tempat singgah; 15 panel gallery tanpa foto (manifest foto kosong). Trip klien 7–11 April 2027, ±4 bulan lagi. Kontak host di `trip_private` sudah terisi sejak 14 Nov.
+- Ledger pratinjau: 97 berkas, 1019 MB belum di Drive, batas 1024 MB; satu video lagi melewati 1 GB. Token Google sudah kedaluwarsa (Drive menjawab 401).
+- Jize Zone: kejadian masih mengalir (7.914 baris, terakhir 2 Des 04.19 UTC). `quick-processor` dan `jz-diag` masih aktif di Supabase. Site URL/redirect login belum dicek dari sini.
+
+**Rencana usulan (host memilih urutannya):**
+- **A. Siap untuk trip April (disarankan lebih dulu).** Isi yang dilihat tamu sungguhan:
+  - A1. Verifikasi 42 fakta [V]: yang bisa dari sumber publik (tahun, sejarah, halal, jam buka umum) diriset (Haiku/Sonnet), dicek Opus, ditandai `verifiedAt`; yang butuh konfirmasi lapangan (jam buka April, aturan foto, alas kaki) jadi daftar pertanyaan untuk host ke tempatnya.
+  - A2. Foto 15 panel gallery: perlu keputusan host (foto sendiri, foto berlisensi bebas seperti Wikimedia Commons, atau tetap poster tipografi). Jalur manifest dari Tugas 6 sudah ada.
+- **B. Rapikan sisa teknis PR #29** (rencana B 1 Des yang tertunda), satu PR: kompilasi shader panggung tanpa memblokir bila terbukti mempercepat Lawu (sekarang 4,7–4,9 dtk di container), `build.worker.ts` mentah tidak ikut ke build, perekam film 3D dan `/canting/` mencatat suara Clawd (video bersuara), tes e2e Lawu yang flaky saat CPU penuh.
+- **C. Suara Clawd:** kalimat yang belum didengar ("Matur nuwun", "geli", "Batik", "Clawd" terdengar "Cloud") dibuat ulang satu per satu sesudah host menandai mana yang janggal.
+- **D. Jize Zone:** host mengisi Site URL dan redirect `https://jize-zone.vercel.app` di Supabase lalu mencoba login, menghapus `quick-processor` dan `jz-diag` dari dasbor, dan menyalakan Leaked Password Protection bila paketnya mendukung.
+- **Selalu:** host mencoba PR #30 di iPhone (Clawd mengantuk 4,5 dtk lalu tidur, "Eh! Aku nggak tidur kok!", gong judul dipukul berulang). Sebelum video pratinjau berikutnya, minta token Google lewat formulir aman, lalu `unggah`.
+
+### Temuan host sesudah PR #29 di-merge (1 Des, uji di perangkat) — SELESAI, PR #30 DI-MERGE HOST 1 DES
 
 PR #29 di-merge host 1 Des 10.14 UTC (squash `9028c3a`); branch kerja dimulai ulang dari `main` `9028c3a`.
 

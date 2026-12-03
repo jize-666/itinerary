@@ -38,12 +38,19 @@ async function next(p: Page, dir = 1) {
   await expect(f).not.toHaveAttribute("data-slide", before!, stateWait);
   await expect(f).not.toHaveAttribute("data-moving", "", stateWait);
 }
-test("every stop lights in sequence, reverses, and keeps the two neighbouring chapters", async ({ page }) => {
+// Satu perjalanan penuh (±36 langkah × 3–9 dtk saat CPU berebut) tidak muat di batas satu tes: di CI padat tes
+// ini kehabisan waktu di tengah `next()` (tampak seperti panah yang tak pindah slide, padahal tiap tekan sampai).
+// Karena itu dipecah tiga, masing-masing tetap menuntut keadaan akhir yang sama.
+function trackErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
+  return errors;
+}
+test("every stop lights in sequence", async ({ page }) => {
+  const errors = trackErrors(page);
   const f = await prep(page);
   await page.goto("/film/?stage=lite#day-2");
   await expect(f).toHaveAttribute("data-world-ready", "lawu", { timeout: 35000 });
@@ -55,24 +62,40 @@ test("every stop lights in sequence, reverses, and keeps the two neighbouring ch
     await expect(f).toHaveAttribute("data-slide", "day-2/" + markers[i]);
     if (i < 10) await next(page);
   }
+  expect(errors).toEqual([]);
+});
+test("stops reverse one by one from the last stop", async ({ page }) => {
+  const errors = trackErrors(page);
+  const f = await prep(page);
+  // film dibuka kembali di slide terakhir bab (jalur "Kembali" dari maket), jadi mundur tidak menunggu jalan maju
+  await page.addInitScript(([key, id]) => sessionStorage.setItem(key!, id!), ["lakon.film.resume", "day-2/" + markers[10]]);
+  await page.goto("/film/?stage=lite#day-2");
+  await expect(f).toHaveAttribute("data-world-ready", "lawu", { timeout: 35000 });
+  await expect(f).toHaveAttribute("data-slide", "day-2/" + markers[10]);
+  await expect(f).toHaveAttribute("data-stop-lights", "11");
   for (let i = 9; i >= 0; i--) {
     await next(page, -1);
     await expect(f).toHaveAttribute("data-stop-lights", String(i + 1));
   }
-  // bab tetangga tidak pernah memakai dunia Lawu: Hari 1 di panggung bersama, Hari 3 di dunianya sendiri (batik, 11.3)
-  for (const [ch, own] of [
-    ["day-1", "shared"],
-    ["day-3", "batik"],
-  ] as const) {
+  expect(errors).toEqual([]);
+});
+// bab tetangga tidak pernah memakai dunia Lawu: Hari 1 di panggung bersama, Hari 3 di dunianya sendiri (batik, 11.3)
+for (const [ch, own] of [
+  ["day-1", "shared"],
+  ["day-3", "batik"],
+] as const) {
+  test("neighbouring chapter " + ch + " never uses the Lawu world", async ({ page }) => {
+    const errors = trackErrors(page);
+    const f = await prep(page);
     await page.goto("/film/?stage=lite#" + ch);
     await expect(f).toHaveAttribute("data-world", "shared", { timeout: 25000 });
     await next(page);
     await next(page);
     await expect(f).toHaveAttribute("data-world", own, { timeout: 25000 });
     await expect(f).not.toHaveAttribute("data-world-ready", "lawu");
-  }
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
+}
 test("pixel wheel holds the actual camera at partial travel and can return to the starting panel", async ({ page }) => {
   const f = await prep(page);
   await page.goto("/film/?stage=lite#day-2");

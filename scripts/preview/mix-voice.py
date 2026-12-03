@@ -2,6 +2,8 @@
 
   python3 -I scripts/preview/mix-voice.py <repo> <video.mp4> <biip.json> <keluaran.mp4>
 
+Urutan dengan suara membatik: video mentah -> mix-batik.cjs -> mix-voice.py (mix-voice mencampur dengan audio yang ada).
+
 <biip.json> dibuat record-film.cjs dengan BEEP=<berkas>: {K, fps, events:[...]}. Peristiwa klip berbentuk
 {t, type:"start"|"hush", name:"<lang>/<klip>"}, t = waktu VIDEO (detik); peristiwa biip ({t, tone}) diabaikan di sini
 (untuk mix-beep.cjs). Tiap klip (public/audio/clawd/<lang>/<klip>.mp3) ditaruh pada waktu start-nya dan dipotong dengan
