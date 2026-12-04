@@ -8,7 +8,7 @@ import type { CantingQuality } from "@/engine/canting/options";
 import { defaultQuality } from "@/engine/motion/quality";
 import { ct, type CantingLang, type CantingTextKey } from "@/engine/canting/text";
 import { Icon } from "@/components/diorama/Icons";
-import { createCantingGuide, type CantingGuide } from "./guide";
+import { clawdSize, createCantingGuide, type CantingGuide } from "./guide";
 import { createStudio, type Studio, type StudioEvent, type StudioView } from "./studio";
 import "./canting.css";
 
@@ -109,23 +109,34 @@ export function Canting({ lang, calm, quality, showFps = false, demo = false }: 
     const canvas = canvasRef.current;
     const root = rootRef.current;
     if (!canvas || !root) return;
-    const insets = () => {
+    // bilah atas (judul, tombol) dan panel alat, dalam px dari atas halaman
+    const chrome = () => {
+      const w = root.clientWidth;
       const h = root.clientHeight;
-      const top = topRef.current?.getBoundingClientRect().bottom ?? 0;
+      const top = Math.max(0, topRef.current?.getBoundingClientRect().bottom ?? 0);
       // isi panel "Pola dan lainnya" yang terbuka menutupi kain sementara, tidak menggeser letak kain dan Clawd
       const body = dockRef.current?.querySelector<HTMLElement>(".cnt-more[open] .cnt-more-body");
-      const dock = (dockRef.current?.getBoundingClientRect().top ?? h) + (body ? body.getBoundingClientRect().height + 10 : 0);
-      return { top: Math.max(0, top), bottom: Math.max(0, h - dock) };
+      const dock = Math.min(h, (dockRef.current?.getBoundingClientRect().top ?? h) + (body ? body.getBoundingClientRect().height + 10 : 0));
+      return { w, h, top, dock };
+    };
+    // Layar tegak: Clawd mendapat baris sendiri di bawah judul, gelembungnya di kiri dalam baris itu. Dulu ia berdiri
+    // di samping judul dan gelembungnya jatuh tepat di atas judul (temuan 2 Des); kain di HP dibatasi lebarnya, jadi
+    // baris ini memakai ruang kosong di atas kain tanpa mengecilkannya.
+    const clawdRow = (w: number, h: number) => (w < h ? Math.round(clawdSize(w, h) * 1.75) : 0);
+    const insets = () => {
+      const c = chrome();
+      return { top: c.top + clawdRow(c.w, c.h), bottom: Math.max(0, c.h - c.dock) };
     };
     const guide = createCantingGuide(root, {
       lang: langRef.current,
       reduced: () => calmRef.current,
-      // di samping kain: kiri bawah di atas panel alat (layar lebar); di HP tegak kanan atas, di bawah sakelar bahasa
-      // dan di samping judul, supaya wajan dan kain tidak tertutup
+      // layar lebar: di samping kain, kiri bawah di atas panel alat; layar tegak: kanan, di baris Clawd di bawah judul.
+      // Gelembung tidak melewati bilah atas dan panel alat (pita), supaya judul dan tombol tidak tertutup.
       place: (w, h) => {
-        const ins = insets();
-        if (w < h) return { x: w - Math.min(w, h) * 0.12, y: ins.top - Math.min(w, h) * 0.01 };
-        return { x: Math.min(150, w * 0.09), y: h - ins.bottom - Math.min(w, h) * 0.12 };
+        const c = chrome();
+        const band = { top: c.top + 4, bottom: c.dock - 4 };
+        if (w < h) return { x: w - Math.min(w, h) * 0.12, y: c.top + clawdRow(w, h) * 0.48, side: "left", band };
+        return { x: Math.min(150, w * 0.09), y: c.dock - Math.min(w, h) * 0.12, band };
       },
     });
     guideRef.current = guide;

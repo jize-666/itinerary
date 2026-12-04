@@ -8,6 +8,8 @@
  * - di atas kepala: hanya bila tinggi gelembung muat di atas kepala, tidak didorong turun ke badan;
  * - urutan coba: sisi yang diminta, sisi seberangnya, lalu atas kepala (atau atas lalu kanan/kiri); bila tidak ada
  *   yang muat, huruf diperkecil (`tight`) dan dicoba lagi; bila tetap tidak muat, sisi samping yang paling lapang.
+ * - `band` (opsional): jalur vertikal yang tidak boleh dilewati gelembung, misalnya di antara bilah atas (judul, tombol)
+ *   dan panel alat /canting/; tanpa `band` = tepi layar dikurangi margin (film).
  */
 import type { BubbleSide } from "./guide";
 
@@ -43,6 +45,8 @@ export type PlaceInput = Readonly<{
   margin: number;
   /** Gelembung samping lebih sempit dari ini dianggap tidak muat. */
   minW: number;
+  /** Batas atas dan bawah gelembung (px CSS); bawaan: tepi layar dikurangi `margin`. */
+  band?: Readonly<{ top: number; bottom: number }>;
 }>;
 
 const ORDER: Readonly<Record<BubbleSide, readonly BubbleSide[]>> = {
@@ -56,12 +60,14 @@ function trySide(o: PlaceInput, side: BubbleSide, tight: boolean, force = false)
   const { body, view, margin, gap, drop } = o;
   const cap = tight ? o.capTight : o.cap;
   const cy = (body.top + body.bottom) / 2;
+  const top = o.band?.top ?? margin;
+  const bottom = o.band?.bottom ?? view.h - margin;
   if (side === "above") {
     const maxW = Math.min(cap, view.w - 2 * margin);
     const h = o.heightAt(maxW, tight);
     const w = o.widthAt(maxW, tight);
     const y = body.top - gap - drop - h;
-    if (y < margin) return null;
+    if (y < top) return null;
     const cx = (body.left + body.right) / 2;
     return { side, x: Math.max(margin, Math.min(view.w - margin - w, cx - w / 2)), y, maxW, h, tight };
   }
@@ -69,8 +75,9 @@ function trySide(o: PlaceInput, side: BubbleSide, tight: boolean, force = false)
   const maxW = Math.min(cap, room);
   if (maxW < (force ? 60 : o.minW)) return null;
   const h = o.heightAt(maxW, tight);
+  if (!force && h > bottom - top) return null;
   const w = o.widthAt(maxW, tight);
-  const y = Math.max(margin, Math.min(view.h - margin - h, cy - h / 2));
+  const y = Math.max(top, Math.min(bottom - h, cy - h / 2));
   const x = side === "right" ? body.right + gap + drop : body.left - gap - drop - w;
   return { side, x, y, maxW, h, tight };
 }
