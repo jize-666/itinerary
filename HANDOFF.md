@@ -14,11 +14,15 @@ PR #31 di-merge host 3 Des 02.23 UTC (squash `8212023`); branch kerja dimulai ul
 Tafsir Claude (host tidak menyebut bug tertentu; sama seperti debugging 20 Nov): jalankan semua cek repo (lint, typecheck, unit, content, build, e2e) dan CI `main`; cek error produksi (Vercel, Supabase); telusuri situs di browser dengan data trip April dari home sampai credits film 2,5D dan 3D, Today, `/diorama/`, `/canting/` (desktop + HP) sambil menangkap error konsol, error halaman, dan permintaan gagal; usut tiap temuan sampai akar masalahnya dengan tes merah dulu, baru perbaikan. Fokus tambahan: perubahan sejak debugging 20 Nov (Lawu worker, maket dipanaskan, ngebatik, suara Clawd ElevenLabs, kantuk Clawd, gong judul, tiket 3D).
 
 **Checklist 4 Des:**
-- [ ] cek repo: lint, typecheck, unit, content:check, build
-- [ ] CI `main` dan error produksi (Vercel, Supabase)
+- [x] cek repo: lint, typecheck, unit 802/802, content:check (38 peringatan lama: 23 tempat [V], 15 panel tanpa foto), build — semua lulus
+- [x] CI `main` dan error produksi: CI `main` hijau sejak #30; kegagalan CI lama (canting "bowl is empty" strict mode, e2e Lawu kehabisan waktu, gong 3D 27 Nov) sudah diperbaiki di #28/#30/#31. Vercel `kulonuwun-solo`: 0 error runtime 7 hari (situs statis). Supabase proyek trip (`qanjzavzbisvpmeihqee`) tidak terlihat dari akun konektor (hanya `live-second-brain`), jadi lognya tidak dicek.
 - [ ] e2e penuh
-- [ ] penelusuran browser (desktop + HP, data April) dengan tangkapan error
+- [ ] penelusuran browser (desktop + HP, data April) dengan tangkapan error (subagen Sonnet)
 - [ ] usut tiap temuan (akar masalah, tes merah, perbaikan)
+  - [x] **T1. Gelembung Clawd menutupi judul /canting/** (temuan lama 2 Des) ✅ `cba1dc5`
+    1. Akar masalah: `placeBubble` hanya menjauhi badan Clawd dan tepi layar. Di layar tegak Clawd berdiri di samping judul; atas dan kanan tidak muat, jadi gelembung jatuh ke kiri tepat di atas judul. Sapuan 8 ukuran × 2 bahasa: menutupi judul di 360×640, 393×660, 393×852, iPad 768×1024; di HP rebah 844×390 juga panel alat (10/16 buruk).
+    2. Perbaikan: `placeBubble` menerima pita vertikal opsional (`band`) yang tidak boleh dilewati gelembung (film tidak memakainya, perilakunya sama); `/canting/` memberi pita di antara bilah atas dan panel alat, dan di layar tegak Clawd mendapat baris sendiri di bawah judul dengan gelembung di kirinya (kain di HP dibatasi lebar, jadi ukurannya tetap). HP rebah: pita lebih pendek dari gelembung, jadi gelembung mulai tepat di bawah judul dan hanya menyentuh bantalan atas panel (bukan tombol).
+    3. Tes: 3 unit pita (2 merah dulu), e2e baru "Clawd's bubble never covers…" (iPhone + 360×640 + iPad tegak + HP rebah; merah di build lama), sapuan sesudah perbaikan 0/16 buruk, unit 805/805. Catatan desain (bukan bug): di HP rebah kain /canting/ sangat kecil karena panel alat setinggi setengah layar.
 - [ ] penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger), PR, `CLAUDE.md`, HANDOFF
 
 ### MULAI DI SINI (sesudah PR #31 dibuka, 2 Des)
