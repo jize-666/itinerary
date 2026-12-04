@@ -79,6 +79,8 @@ function writeManifest() {
     }
   }
   writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+  // versi URL (`?v=`): klip yang dibuat ulang di nama yang sama harus lewat URL baru, atau tertahan cache browser 30 hari
+  run("node", ["scripts/audio/audio-versions.mjs"]);
 }
 
 function check() {

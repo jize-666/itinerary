@@ -157,6 +157,6 @@ describe("BedPlayer", () => {
 
 describe("katalog", () => {
   it("setiap berkas audio ada di public/", () => {
-    for (const url of [...Object.values(BEDS), ...Object.values(SFX)]) expect(existsSync(`public${url}`), url).toBe(true);
+    for (const url of [...Object.values(BEDS), ...Object.values(SFX)]) expect(existsSync(`public${url.split("?")[0]}`), url).toBe(true);
   });
 });

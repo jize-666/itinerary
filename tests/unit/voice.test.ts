@@ -42,7 +42,7 @@ describe("daftar klip suara Clawd", () => {
     expect(names).toContain("clawd.nila");
     expect(lines.find((l) => l.name === "intro.2.touch")!.id).toBe(INTRO[2]!.touch!.id);
     expect(clipName("tip.zoom.0", true)).toBe("tip.zoom.0.touch");
-    expect(clipUrl("id", "tap.2")).toBe("/audio/clawd/id/tap.2.mp3");
+    expect(clipUrl("id", "tap.2")).toMatch(/^\/audio\/clawd\/id\/tap\.2\.mp3\?v=[0-9a-f]{10}$/);
   });
 
   it("klip yang belum ada: tanpa lama (kalimatnya memakai biip)", () => {
@@ -178,8 +178,8 @@ describe("audioStatus.voice", () => {
     expect(control.preloadVoice).not.toHaveBeenCalled();
     audioStatus.publish({ started: true, enabled: true }, control);
     audioStatus.voice(clipUrl("id", "tap.0"));
-    expect(control.playVoice).toHaveBeenCalledWith("/audio/clawd/id/tap.0.mp3");
-    expect(hook).toHaveBeenCalledWith({ type: "start", url: "/audio/clawd/id/tap.0.mp3" });
+    expect(control.playVoice).toHaveBeenCalledWith(clipUrl("id", "tap.0"));
+    expect(hook).toHaveBeenCalledWith({ type: "start", url: clipUrl("id", "tap.0") });
     audioStatus.hush();
     expect(control.stopVoice).toHaveBeenCalled();
     expect(hook).toHaveBeenCalledWith({ type: "hush" });

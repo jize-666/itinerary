@@ -46,11 +46,13 @@ test("pilihan mute diingat di kunjungan berikutnya", async ({ page }) => {
 
 test("Begin: gamelan langsung berbunyi (Kebo Giro), toggle bisa mematikan", async ({ page }) => {
   await page.goto("/");
-  const keboGiro = page.waitForResponse((r) => r.url().endsWith("/audio/gamelan/kebo-giro.mp3"));
+  const keboGiro = page.waitForResponse((r) => new URL(r.url()).pathname === "/audio/gamelan/kebo-giro.mp3");
   await page.getByRole("button", { name: "Begin the lakon" }).click();
   const res = await keboGiro;
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("audio/mpeg");
+  // audio di-cache browser 30 hari: URL membawa versi isinya supaya rekaman baru tidak tertahan salinan lama (4 Des)
+  expect(new URL(res.url()).searchParams.get("v")).toMatch(/^[0-9a-f]{10}$/);
   expect(await pref(page)).toBe("on");
 
   await expect.poll(async () => (await audioDebug(page))?.bed, { timeout: 15_000 }).toBe("kebo-giro");
