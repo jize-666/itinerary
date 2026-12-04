@@ -862,6 +862,22 @@
       "sent": "2026-12-02",
       "drive": null,
       "driveId": null
+    },
+    {
+      "name": "canting-kembali-hp.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/dbg/preview/canting-kembali-hp.mp4",
+      "size": 5677498,
+      "sent": "2026-12-04",
+      "drive": null,
+      "driveId": null
+    },
+    {
+      "name": "canting-kembali-desktop.mp4",
+      "path": "/tmp/claude-0/-home-user/f10beb86-b705-5ef7-a097-90129dc0d590/scratchpad/dbg/preview/canting-kembali-desktop.mp4",
+      "size": 4162407,
+      "sent": "2026-12-04",
+      "drive": null,
+      "driveId": null
     }
   ]
 }
