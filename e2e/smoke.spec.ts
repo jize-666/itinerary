@@ -46,7 +46,7 @@ test("CSP tidak memblokir apa pun di alur utama", async ({ page }) => {
   await page.route(TRIP, (r) => json(r, 200, tripFixture("guest")));
   await page.goto("/");
   await page.getByLabel("Booking code").fill("ABC123XYZ");
-  const audio = page.waitForResponse((r) => r.url().endsWith("/kebo-giro.mp3"));
+  const audio = page.waitForResponse((r) => new URL(r.url()).pathname.endsWith("/kebo-giro.mp3")); // URL audio membawa ?v=
   await page.getByRole("button", { name: "Begin the lakon" }).click();
   await audio;
   await page.getByRole("link", { name: "Open Today" }).click();
