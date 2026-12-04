@@ -16,7 +16,8 @@ Tafsir Claude (host tidak menyebut bug tertentu; sama seperti debugging 20 Nov):
 **Checklist 4 Des:**
 - [x] cek repo: lint, typecheck, unit 802/802, content:check (38 peringatan lama: 23 tempat [V], 15 panel tanpa foto), build — semua lulus
 - [x] CI `main` dan error produksi: CI `main` hijau sejak #30; kegagalan CI lama (canting "bowl is empty" strict mode, e2e Lawu kehabisan waktu, gong 3D 27 Nov) sudah diperbaiki di #28/#30/#31. Vercel `kulonuwun-solo`: 0 error runtime 7 hari (situs statis). Supabase proyek trip (`qanjzavzbisvpmeihqee`) tidak terlihat dari akun konektor (hanya `live-second-brain`), jadi lognya tidak dicek.
-- [ ] e2e penuh
+- [x] e2e penuh di build sebelum perbaikan: 426 lulus, 56 dilewati (sengaja per proyek), 0 gagal (28,6 mnt). Sesudah T2 satu tes smoke CSP gagal karena mencocokkan URL Kebo Giro dengan akhiran `.mp3` (kini `?v=`); diperbaiki `fe6bb5d`. e2e penuh diulang di build akhir saat penutupan.
+- [x] kebocoran konteks WebGL lintas halaman (film → Today → maket → membatik, bolak-balik 2 putaran, renderer Apple palsu supaya tier High): konteks hidup ≤ 1, 12 dibuat / 12 dilepas, tanpa peringatan "too many contexts". Tidak ada bug.
 - [ ] penelusuran browser (desktop + HP, data April) dengan tangkapan error (subagen Sonnet)
 - [ ] usut tiap temuan (akar masalah, tes merah, perbaikan)
   - [x] **T1. Gelembung Clawd menutupi judul /canting/** (temuan lama 2 Des) ✅ `cba1dc5`
@@ -27,6 +28,10 @@ Tafsir Claude (host tidak menyebut bug tertentu; sama seperti debugging 20 Nov):
     1. Akar masalah: `/audio/*` dikirim dengan `Cache-Control: public, max-age=2592000` (`vercel.json`) dan diunduh dengan `fetch` biasa, jadi browser memakai salinannya tanpa bertanya ke server. Klip Clawd berganti isi di URL yang sama: 39 nama EN suara teman (19 Nov) dipakai lagi oleh ElevenLabs (1 Des). Perangkat yang memutar film EN 19–27 Nov masih bisa mendengar suara teman (teks gelembung lain) sampai ±27 Des, dan klip yang dibuat ulang (rencana C) tidak akan sampai ke perangkat yang sudah memutar versi lamanya. Direproduksi di server lokal dengan header produksi: isi klip diganti, `fetch` lagi dan muat ulang tetap mendapat salinan lama.
     2. Perbaikan: `scripts/audio/audio-versions.mjs` menulis `src/engine/audio/versions.json` (10 heks sha256 per berkas, 136 berkas); `audioUrl()` (`src/engine/audio/url.ts`) menambahkan `?v=<hash>` untuk gamelan, sfx, dan klip Clawd. `clawd-voice.ts build` menjalankan skrip itu. Service worker tetap melewati `/audio/`.
     3. Tes: `audio-versions.test.ts` (merah dulu; gagal bila berkas audio berubah tanpa versi baru), e2e suara memeriksa `?v=` pada respons Kebo Giro, tiga tes lama yang menulis URL polos disesuaikan, perekam pratinjau membuang kueri sebelum mengambil nama klip. Unit 808/808. **Untuk host:** mulai sekarang, sesudah mengganti berkas di `public/audio`, jalankan `node scripts/audio/audio-versions.mjs` (tes unit mengingatkan bila lupa).
+  - [x] **T3. Kembali di /canting/ salah tujuan sesudah pindah halaman di dalam aplikasi** ✅ (commit berikut)
+    1. Akar masalah: tombol Kembali membatik hanya membaca `document.referrer`, yang tidak berubah saat pindah halaman lewat `router.push` (tautan bertirai). Today → membatik → Kembali mendarat di `/film/#day-3`; film → membatik → Kembali membuka film lewat entri baru, bukan mundur. Ditemukan oleh penjelajah kebocoran WebGL. Maket sudah membaca entri sebelumnya di Navigation API dulu.
+    2. Perbaikan: `goBackOr(fallback, push)` di `src/components/motion/back.ts` (Navigation API dulu, lalu referrer), dipakai membatik dan maket; salinan di maket dihapus.
+    3. Tes: dua e2e baru di `canting-links.spec.ts` (Today → membatik → Kembali, film → membatik → Kembali ke kartu asal), merah di build lama di desktop dan iPhone, hijau sesudahnya; tautan membatik + maket 32/32.
   - [ ] temuan kecil, belum diputuskan: `keris-bangkit.mp3` ikut diunduh saat suara menyala tapi tidak pernah diputar (Batara Kala/keris dilewati host).
 - [ ] penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger), PR, `CLAUDE.md`, HANDOFF
 

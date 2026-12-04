@@ -26,16 +26,11 @@ import type { SurfaceMode } from "./artwork";
 import { Viewer } from "./Viewer";
 import { DioDialog } from "./Dialog";
 import { PhotoRoom } from "./PhotoRoom";
+import { goBackOr } from "@/components/motion/back";
 import "./diorama.css";
 export type { DioramaProps } from "@/engine/diorama/options";
 
 type Panel = "angles" | "guide" | "poses" | "single" | "all" | null;
-type NavWindow = Window & {
-  navigation?: {
-    currentEntry?: { index: number };
-    entries: () => { url: string | null }[];
-  };
-};
 const timecode = (n: number) =>
   "0" + Math.floor(n / 60) + ":" + String(Math.floor(n) % 60).padStart(2, "0");
 
@@ -166,19 +161,7 @@ export function Diorama({
     selected = state.location ? locationContent[state.location] : null;
   const side = state.angle ?? Math.round(state.azimuth / 45) % 8,
     enabled = !!engine;
-  const goBack = () => {
-    const nav = (window as NavWindow).navigation;
-    const prev = nav?.currentEntry
-      ? nav.entries()[nav.currentEntry.index - 1]?.url
-      : null;
-    const source = prev || document.referrer;
-    let local = false;
-    try {
-      local = !!source && new URL(source).origin === location.origin;
-    } catch {}
-    if (local && history.length > 1) history.back();
-    else router.push("/film/");
-  };
+  const goBack = () => goBackOr("/film/", router.push);
   // Calm sama dengan film: tersimpan di localStorage; rute membacanya lewat event "storage",
   // yang tidak menyala di tab yang sama, jadi dipicu sendiri.
   const toggleCalm = () => {

@@ -10,6 +10,7 @@ import { ct, type CantingLang, type CantingTextKey } from "@/engine/canting/text
 import { Icon } from "@/components/diorama/Icons";
 import { clawdSize, createCantingGuide, type CantingGuide } from "./guide";
 import { createStudio, type Studio, type StudioEvent, type StudioView } from "./studio";
+import { goBackOr } from "@/components/motion/back";
 import "./canting.css";
 
 /**
@@ -251,14 +252,7 @@ export function Canting({ lang, calm, quality, showFps = false, demo = false }: 
     }
   });
 
-  const goBack = () => {
-    let local = false;
-    try {
-      local = !!document.referrer && new URL(document.referrer).origin === location.origin;
-    } catch {}
-    if (local && history.length > 1) history.back();
-    else router.push("/film/#day-3");
-  };
+  const goBack = () => goBackOr("/film/#day-3", router.push);
 
   const v = view;
   const s = studioRef.current;
