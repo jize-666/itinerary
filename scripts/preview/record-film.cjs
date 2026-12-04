@@ -139,7 +139,7 @@ const fs = require('fs');
       localStorage.setItem('lakon.lang', lang);
       window.__clawdBeep = (tone) => window.__beepEv(tone);
       // suara Clawd (klip ElevenLabs): audioStatus.voice/hush memanggil ini; name = "<lang>/<klip>" untuk mix-voice.py
-      window.__clawdVoice = (e) => window.__voiceEv(e.type, e.url ? e.url.replace(/^.*\/audio\/clawd\//, '').replace(/\.mp3$/, '') : '');
+      window.__clawdVoice = (e) => window.__voiceEv(e.type, e.url ? e.url.replace(/[?#].*$/, '').replace(/^.*\/audio\/clawd\//, '').replace(/\.mp3$/, '') : '');
     }, LANG); // FILM_LANG=id (canting: DIO_LANG=id): film dan suara Clawd berbahasa Indonesia (Damayanti)
   }
   /**

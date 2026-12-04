@@ -11,6 +11,7 @@
  *   klip selesai, tanpa menunggu peristiwa audio (otak Clawd tetap murni dan bisa dites).
  * - Kalimat tanpa klip memakai biip prosedural (`beep.ts`) seperti sebelumnya.
  */
+import { audioUrl } from "@/engine/audio/url";
 import type { Lang } from "@/engine/i18n/lang";
 import { SAY, type SpeechKey } from "./lines";
 import clips from "./voice-clips.json";
@@ -18,7 +19,8 @@ import clips from "./voice-clips.json";
 /** Nama klip untuk kalimat `id`; `touch` = varian layar sentuh dipakai. */
 export const clipName = (id: string, touch: boolean) => (touch ? `${id}.touch` : id);
 
-export const clipUrl = (lang: Lang, name: string) => `/audio/clawd/${lang}/${name}.mp3`;
+/** URL klip, dengan versi isinya (`audioUrl`): klip yang dibuat ulang di nama yang sama tetap sampai ke perangkat lama. */
+export const clipUrl = (lang: Lang, name: string) => audioUrl(`/audio/clawd/${lang}/${name}.mp3`);
 
 const DURATIONS = clips as Readonly<Partial<Record<Lang, Readonly<Record<string, number>>>>>;
 

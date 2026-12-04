@@ -116,8 +116,9 @@ export function createBubble(parent: HTMLElement, options: BubbleOptions = {}) {
     /**
      * Gambar satu frame. `body` = kotak badan Clawd di layar (px CSS, beserta lengan, kaki, dan ruang di atas kepala);
      * `prefer` = sisi yang diminta (atas kepala, kanan, atau kiri), dipakai bila muat. `frame` null = disembunyikan.
+     * `band` = batas atas dan bawah yang tidak boleh dilewati gelembung (mis. judul dan panel alat /canting/).
      */
-    render(frame: SpeechFrame | null, body: Box, prefer: BubbleSide = "above") {
+    render(frame: SpeechFrame | null, body: Box, prefer: BubbleSide = "above", band?: Readonly<{ top: number; bottom: number }>) {
       if (!frame) {
         if (el.hasAttribute("data-on")) {
           el.removeAttribute("data-on");
@@ -175,6 +176,7 @@ export function createBubble(parent: HTMLElement, options: BubbleOptions = {}) {
         gap: GAP,
         margin: MARGIN,
         minW: MIN_W,
+        band,
       });
       const chosen = sizeAt(plan.maxW, plan.tight);
       apply(chosen.maxW, plan.tight);

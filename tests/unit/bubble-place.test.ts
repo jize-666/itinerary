@@ -61,6 +61,43 @@ describe("letak gelembung Clawd", () => {
     expect(overlaps(boxOf(p, i), i.body)).toBe(false);
   });
 
+  // /canting/ (temuan 2 Des, sapuan 4 Des): gelembung jatuh ke kiri Clawd tepat di atas judul halaman di semua layar
+  // tegak, dan di HP rebah juga di atas panel alat. Pita = jalur antara bilah atas (judul, tombol) dan panel alat.
+  it("pita: di atas kepala yang melewati batas atas pita ditolak, gelembung samping tetap di dalam pita", () => {
+    // HP 393 x 660: judul sampai y 117, panel alat mulai y 460; Clawd di baris sendiri di bawah judul, kanan
+    const band = { top: 121, bottom: 456 };
+    const body: Box = { left: 303, top: 125, right: 389, bottom: 207 };
+    for (const prefer of ["above", "left", "right"] as const) {
+      for (const chars of [20, 52, 110]) {
+        const i: PlaceInput = { ...base(body, prefer, { w: 393, h: 660 }, chars), band };
+        const p = placeBubble(i);
+        const b = boxOf(p, i);
+        expect(p.side, `${prefer} ${chars}`).toBe("left");
+        expect(b.top, `${prefer} ${chars}`).toBeGreaterThanOrEqual(band.top - 1e-6);
+        expect(b.bottom, `${prefer} ${chars}`).toBeLessThanOrEqual(band.bottom + 1e-6);
+        expect(overlaps(b, body)).toBe(false);
+      }
+    }
+  });
+
+  it("pita lebih pendek dari gelembung (HP rebah): mulai tepat di batas atas pita, judul tidak tertutup, meluber sesedikit mungkin", () => {
+    const band = { top: 121, bottom: 196 };
+    const body: Box = { left: 33, top: 118, right: 119, bottom: 200 };
+    const i: PlaceInput = { ...base(body, "above", { w: 844, h: 390 }, 52), band };
+    const p = placeBubble(i);
+    const b = boxOf(p, i);
+    expect(p.side).toBe("right");
+    expect(p.tight).toBe(true);
+    expect(b.top).toBe(band.top);
+    expect(overlaps(b, body)).toBe(false);
+  });
+
+  it("tanpa pita perilakunya sama seperti dulu (film): pita bawaan = tepi layar dikurangi margin", () => {
+    const body: Box = { left: 150, top: 400, right: 240, bottom: 480 };
+    const i = base(body, "above");
+    expect(placeBubble({ ...i, band: { top: 12, bottom: 844 - 12 } })).toEqual(placeBubble(i));
+  });
+
   it("menyapu semua letak Clawd di HP dan layar lebar, semua arah: gelembung tidak pernah menutupi badan dan tetap di layar", () => {
     for (const view of [
       { w: 390, h: 844 },

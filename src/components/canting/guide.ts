@@ -15,6 +15,7 @@ import { audioStatus } from "@/engine/audio/status";
 import { Dialogue, type Utterance } from "@/engine/mascot/dialogue";
 import { clipMs, clipUrl, VOICE } from "@/engine/mascot/voice";
 import type { Mood } from "@/engine/mascot/face";
+import type { BubbleSide } from "@/engine/mascot/guide";
 import { Motor } from "@/engine/mascot/motor";
 import type { Motion } from "@/engine/mascot/pose";
 import { ct, type CantingLang, type CantingTextKey } from "@/engine/canting/text";
@@ -45,9 +46,18 @@ export type CantingGuide = {
   dispose(): void;
 };
 
+/** Ukuran badan Clawd (px CSS) di layar `w` x `h`; halaman memakainya untuk menyisakan baris Clawd di layar tegak. */
+export const clawdSize = (w: number, h: number) => Math.max(54, Math.min(104, Math.min(w, h) * 0.13));
+
+/**
+ * Tempat Clawd dari halaman: titik tengah badan, sisi gelembung yang diminta, dan pita vertikal gelembung (di antara
+ * bilah atas dan panel alat), supaya gelembung tidak menutupi judul, tombol, atau panel alat.
+ */
+export type CantingSpot = { x: number; y: number; side?: BubbleSide; band?: { top: number; bottom: number } };
+
 export function createCantingGuide(
   host: HTMLElement,
-  opts: { lang: CantingLang; reduced: () => boolean; place: (w: number, h: number) => { x: number; y: number } },
+  opts: { lang: CantingLang; reduced: () => boolean; place: (w: number, h: number) => CantingSpot },
 ): CantingGuide {
   let lang = opts.lang;
   // suara Clawd (klip ElevenLabs per bahasa): kalimat ditahan sampai klipnya selesai; tanpa suara, seperti sebelumnya
@@ -91,7 +101,7 @@ export function createCantingGuide(
     const { w, h } = view;
     if (!w || !h) return;
     const still = opts.reduced();
-    const size = Math.max(54, Math.min(104, Math.min(w, h) * 0.13));
+    const size = clawdSize(w, h);
     const goal = opts.place(w, h);
     const look = still ? { x: 0, y: 0 } : stepLook(ts);
     const gx = goal.x + look.x * 18;
@@ -129,7 +139,7 @@ export function createCantingGuide(
     });
     clawd.render({ x: pos.x, y: pos.y, size, pose: m.pose, lift: m.lift, stretch: m.stretch, shearX: m.shearX, shearZ: m.shearZ, arms: m.arms, legs: m.legs, yaw, pitch: 0.1 - look.y * 0.12, expression: m.expression, open: m.open, mouth: m.mouth });
     const headY = pos.y - size * (0.5 + m.lift) - size * 0.22;
-    bubble.render(speech, { left: pos.x - size * 0.8, right: pos.x + size * 0.8, top: headY, bottom: pos.y + size * 0.8 }, "above");
+    bubble.render(speech, { left: pos.x - size * 0.8, right: pos.x + size * 0.8, top: headY, bottom: pos.y + size * 0.8 }, goal.side ?? "above", goal.band);
   };
   raf = requestAnimationFrame(tick);
 

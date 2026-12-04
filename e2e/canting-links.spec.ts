@@ -85,6 +85,32 @@ test.describe("tautan ke membatik", () => {
     await expect(page).toHaveURL(/\/canting\/$/);
     await expect(page.locator(".curtain")).toHaveAttribute("data-state", "open", { timeout: 5_000 });
   });
+
+  // Debugging 4 Des: Today → membatik → Kembali mendarat di film Hari 3. Pindah halaman di dalam aplikasi
+  // (router.push) tidak mengganti document.referrer, padahal hanya itu yang dibaca tombol Kembali.
+  test("Today → membatik → Kembali: balik ke Today, bukan ke film", async ({ page }) => {
+    await page.clock.setFixedTime(wib("2027-04-08T10:45:00"));
+    await seedSession(page);
+    await page.route(TRIP, (r) => json(r, 200, rename(todayFixture("guest") as never, "walk", "laweyan")));
+    await page.goto("/today/");
+    await page.locator(".tl-stop a[data-canting]").click();
+    await expect(page).toHaveURL(/\/canting\/$/);
+    await expect(page.locator(".curtain")).toHaveAttribute("data-state", "open", { timeout: 5_000 });
+    await page.locator(".cnt-back").click();
+    await expect(page).toHaveURL(/\/today\/$/);
+    await expect(page.locator(".tl-stop a[data-canting]")).toBeVisible();
+  });
+
+  test("film → membatik → Kembali: balik ke kartu bengkel batik di film", async ({ page }) => {
+    await openFilm(page, "#day-1");
+    await goTo(page, "day-1/laweyan");
+    await page.locator(".fl-layer[data-pos='cur'] .gal-card[data-cur] a[data-canting]").click();
+    await expect(page).toHaveURL(/\/canting\/$/);
+    await expect(page.locator(".curtain")).toHaveAttribute("data-state", "open", { timeout: 5_000 });
+    await page.locator(".cnt-back").click();
+    await expect(page).toHaveURL(/\/film\/#day-1$/);
+    await expect(film(page)).toHaveAttribute("data-slide", "day-1/laweyan");
+  });
 });
 
 test.describe("tautan membatik di maket", () => {

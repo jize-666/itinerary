@@ -7,7 +7,7 @@ import { EYE_BOX, EYE_STROKE, expressionShape } from "@/engine/mascot/kit-face";
 import { Motor } from "@/engine/mascot/motor";
 import { poseAt } from "@/engine/mascot/pose";
 import { SAY } from "@/engine/mascot/lines";
-import { clipMs, createReactionPreload, needsBeep, reactionClips, VOICE } from "@/engine/mascot/voice";
+import { clipMs, clipUrl, createReactionPreload, needsBeep, reactionClips, VOICE } from "@/engine/mascot/voice";
 import { createSession } from "@/components/mascot/session";
 import { audioStatus } from "@/engine/audio/status";
 import { langStore } from "@/engine/i18n/lang";
@@ -251,8 +251,8 @@ describe("sesi: kalimat berklip tidak dibiipkan", () => {
     // suara menyala 300 ms sesudah kalimat pertama muncul: klipnya diputar dan klip reaksi dipanaskan, tetap tanpa biip
     on.mockReturnValue(true);
     for (let t = 300; t < 1500; t += 16) s.step(ctx, t, t / 1000, el, view);
-    expect(voice).toHaveBeenCalledWith("/audio/clawd/id/intro.0.mp3");
-    expect(prepare.mock.calls.some(([urls]) => (urls as string[]).some((u) => u.endsWith("/wake.0.mp3")))).toBe(true);
+    expect(voice).toHaveBeenCalledWith(clipUrl("id", "intro.0"));
+    expect(prepare.mock.calls.some(([urls]) => (urls as string[]).some((u) => u.split("?")[0]!.endsWith("/wake.0.mp3")))).toBe(true);
     expect(beep).not.toHaveBeenCalled();
     s.dispose();
   });

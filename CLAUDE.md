@@ -26,7 +26,7 @@
 
 ## Daftar tugas (kerjakan urut)
 
-Diperbarui 2 Des 2026 (PR #12–#30 di-merge; Tugas 1–14 dan audit host 27 Nov selesai; Tugas 14 = A1 + B dari rencana A–D, PR menunggu host; daftar habis, tanya host sebelum lanjut). Di luar urutan, atas arahan host 18 Nov malam ("bukan suara. supabase, connect in"): Jize Zone v2 tersambung ke Supabase "live-second-brain" dan tayang di https://jize-zone.vercel.app; tinggal URL login di Supabase (`HANDOFF.md` bagian 0). Suara Clawd 39 klip EN dan gong datar film 2,5D selesai 19 Nov, PR menunggu host. Tugas 9 (Diorama Solo) selesai 19 Nov: diorama dari Codex dipasang di `/diorama/` (PR #20). Tugas 10–12 diserahkan ke Codex lewat PRD di `docs/handoff/` (19 Nov); Claude memasang hasilnya.
+Diperbarui 4 Des 2026 (PR #12–#31 di-merge; Tugas 1–14 dan audit host 27 Nov selesai; debugging menyeluruh 4 Des di luar urutan, PR #32 menunggu host; daftar habis, tanya host sebelum lanjut). Di luar urutan, atas arahan host 18 Nov malam ("bukan suara. supabase, connect in"): Jize Zone v2 tersambung ke Supabase "live-second-brain" dan tayang di https://jize-zone.vercel.app; tinggal URL login di Supabase (`HANDOFF.md` bagian 0). Suara Clawd 39 klip EN dan gong datar film 2,5D selesai 19 Nov, PR menunggu host. Tugas 9 (Diorama Solo) selesai 19 Nov: diorama dari Codex dipasang di `/diorama/` (PR #20). Tugas 10–12 diserahkan ke Codex lewat PRD di `docs/handoff/` (19 Nov); Claude memasang hasilnya.
 
 - [x] **1. Selesaikan revisi film 2D.** ✅ 11 Nov 2026. Catatan audit host (tes langsung, 11 Nov): siklus waktu di gallery belum rapi dan belum mulus. Yang diminta dan sudah dikerjakan:
   - Matahari muncul perlahan mulai dari jadwal pertama setelah sarapan.
@@ -134,7 +134,7 @@ Aturan tambahan dari host (12 Nov, sesudah Tugas 5):
   - Sisa pekerjaan: uji di perangkat fisik (iPhone 13 / Pixel 6a p95 ≤ 33,4 ms; desktop p95 ≤ 20 ms). Butir lain yang menunggu host di tugas-tugas sebelumnya tetap ditandai ⏭️ di `HANDOFF.md`.
 - [x] **10. Lereng Lawu.** ✅ 19 Nov 2026 (dipasang; menunggu tinjauan host). PRD untuk Codex: `docs/handoff/codex-prd-bersama.md` + `codex-prd-10-lereng-lawu.md`. Hasil Codex (README `docs/handoff/README-10-lereng-lawu.md`) dipasang di atas `main` yang sudah memuat diorama (host: "dah gw merge, ni tugas lanjutan"): Hari 2 di film menjadi dunia 3D lereng Lawu dari DEM SRTM, matahari nyata 9 April 2027 (cahaya pertama di Kemuning 06.15 WIB), kebun teh Kemuning, Cetho, Sukuh, Grojogan Sewu, pulang senja; satu cahaya per tempat singgah; registry dunia per bab untuk Tugas 11. Kartu Hari 2 disamakan dengan kartu film (host: "ui nya ga kamu sesuaikan?"). Rinciannya: `docs/design/decisions.md` bagian "Lereng Lawu" dan `HANDOFF.md` bagian 0. Sisa pekerjaan:
   - Uji di iPhone produksi dan MacBook (`/film/?stage=high&fps#day-2`, fungsi ukur di README Codex): target ≥ 55 fps, p95 ≤ 20 ms.
-  - Klip suara EN `tip.mountain.0` (butuh rekaman teman host; sampai ada, gelembung tanpa suara).
+  - ~~Klip suara EN `tip.mountain.0`~~: ada sejak suara Clawd ElevenLabs (13.4, 1 Des), EN dan ID (dicek 4 Des).
   - Siap ≤ 5 dtk saat dibuka langsung di 4G belum tercapai tanpa gzip (8,8–10,8 dtk di server statis repo).
   - Temuan beban: dunia dibangun sekaligus di main thread (±130–300 ms di High) di akhir Hari 1; diperbaiki bila host melihat patah.
 - [x] **11. Canting dan kain mori.** ✅ 24 Nov 2026 (11.1–11.4). Dikerjakan Claude sejak 19 Nov (Codex tidak bisa melanjutkan). PRD: `codex-prd-11-canting-mori.md` (urutan di film Hari 3 + halaman `/canting/`). Keputusan host 19 Nov: motif **kawung** (Claude memilih arah kawung ukel dari referensi host), **Clawd memegang canting**, `/canting/` dulu lalu film. Langkah 11.1–11.4 dan statusnya di `HANDOFF.md` bagian 0.
@@ -196,6 +196,15 @@ Aturan tambahan dari host (12 Nov, sesudah Tugas 5):
   - [x] **A1 Verifikasi fakta [V]:** tujuh koreksi teks bersumber, `verifiedAt` di delapan tempat (31 → 23 tempat belum terverifikasi); hasil, sumber, bentrok jadwal, dan pertanyaan host di `docs/content/verifikasi-fakta.md`. Riset hanya dari ringkasan pencarian (jaringan sesi menolak sebagian besar situs); tidak ada sertifikat halal warung yang ditemukan.
   - [x] **B Sisa teknis PR #29:** B1 `compileAsync` panggung diukur dan tidak dipasang (container tanpa `KHR_parallel_shader_compile`, selisih di dalam derau); B2 sumber worker mentah dibuang dari build (peringatan, bukan gagal, bila pola Turbopack berubah); B3 perekam mencatat suara Clawd di `/canting/` dan film 3D; B4 e2e Lawu dipecah supaya muat batas waktu saat CPU penuh.
   - Sisa, menunggu host: jadwal yang bentrok dan keputusan warung/penerbangan (bagian A–C dokumen verifikasi; jadwal = urutan panel film, jadi dampaknya ke film dicek saat diubah); A2 sumber foto gallery; C kalimat suara Clawd yang janggal (video dengar 9 kalimat dikirim); D Jize Zone di dasbor Supabase; token Google untuk unggah ledger (> 1 GB).
+
+- [x] **Debugging menyeluruh 4 Des (permintaan host, di luar urutan: "time to debugging, lesgo!").** ✅ 4 Des 2026, PR #32 (menunggu host), dengan skill `systematic-debugging`; tiap temuan diperbaiki sesudah tes merah. Yang diperbaiki:
+  - Gelembung Clawd menutupi judul dan panel alat `/canting/` di HP tegak, iPad, dan HP rebah: gelembung kini dibatasi pita di antara bilah atas dan panel alat, dan di layar tegak Clawd punya baris sendiri di bawah judul.
+  - Audio tertahan cache browser 30 hari (perangkat yang pernah memutar klip Clawd lama bisa terus mendengarnya sampai ±27 Des): URL audio kini membawa versi isinya (`?v=`). Sesudah mengganti berkas di `public/audio`, jalankan `node scripts/audio/audio-versions.mjs` (tes unit mengingatkan).
+  - Kembali di `/canting/` mendarat di film Hari 3 walau tamu datang dari Today: kini mundur ke halaman asal, sama seperti maket.
+
+  Penelusuran browser (desktop EN, iPhone EN, desktop ID) bersih, tanpa kebocoran konteks WebGL lintas halaman. Rinciannya: `HANDOFF.md` bagian 0. Sisa pekerjaan:
+  - `keris-bangkit.mp3` (68 KB) ikut diunduh saat suara menyala tapi tidak pernah diputar, karena keris dilewati; hapus dari katalog bila host setuju.
+  - Uji di iPhone produksi: gelembung di `/canting/`, Kembali dari membatik.
 
 Panduan merge untuk host ada di `HANDOFF.md` bagian 5.
 

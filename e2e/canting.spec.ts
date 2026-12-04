@@ -167,6 +167,50 @@ test("calm: usable and marked with data-calm", async ({ page }, info) => {
   await drawUntilWax(page);
 });
 
+/**
+ * Gelembung Clawd tidak menutupi judul, tombol di bilah atas, atau panel alat (temuan 2 Des; sapuan 4 Des: di semua
+ * layar tegak gelembung jatuh tepat di atas judul, di HP rebah juga di atas panel alat). Diambil sampel selama kalimat
+ * sapaan dan kalimat kedua (5,2 dtk sesudahnya).
+ */
+async function bubbleCovers(p: Page, ms: number) {
+  const hits = new Set<string>();
+  let seen = 0;
+  for (let t = 0; t < ms; t += 300) {
+    const r = await p.evaluate(() => {
+      const el = document.querySelector<HTMLElement>(".clawd-bubble[data-on]");
+      if (!el || Number(getComputedStyle(el).opacity) < 0.5) return null;
+      const b = el.getBoundingClientRect();
+      const ov = (c: DOMRect) => b.left < c.right && c.left < b.right && b.top < c.bottom && c.top < b.bottom;
+      const out: string[] = [];
+      const title = document.querySelector(".cnt-title");
+      if (title && ov(title.getBoundingClientRect())) out.push("judul");
+      for (const e of document.querySelectorAll(".cnt-top button, .cnt-top a, .cnt-top [role=radio]")) if (ov(e.getBoundingClientRect())) out.push("bilah atas");
+      for (const e of document.querySelectorAll(".cnt-dock button, .cnt-dock [role=radio], .cnt-dock summary")) if (ov(e.getBoundingClientRect())) out.push("panel alat");
+      return out;
+    });
+    if (r) {
+      seen++;
+      r.forEach((x) => hits.add(x));
+    }
+    await p.waitForTimeout(300);
+  }
+  return { seen, hits: [...hits] };
+}
+
+test("Clawd's bubble never covers the title, the top bar buttons or the tools", async ({ page }, info) => {
+  test.setTimeout(LONG);
+  const sizes = info.project.name === "iphone" ? [null, { width: 360, height: 640 }, { width: 768, height: 1024 }, { width: 844, height: 390 }] : [null];
+  for (const size of sizes) {
+    if (size) await page.setViewportSize(size);
+    await page.evaluate(() => localStorage.removeItem("lakon.canting.v1")).catch(() => {});
+    await visit(page);
+    const { seen, hits } = await bubbleCovers(page, 8_000);
+    const at = size ? `${size.width}x${size.height}` : info.project.name;
+    expect(seen, `${at}: gelembung tampil`).toBeGreaterThan(0);
+    expect(hits, `${at}: gelembung menutupi`).toEqual([]);
+  }
+});
+
 test("iPhone: a finger drag adds wax", async ({ page }, info) => {
   test.skip(info.project.name !== "iphone", "touch only");
   test.setTimeout(LONG);
