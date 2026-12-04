@@ -1,9 +1,25 @@
 # HANDOFF
 
-Diperbarui 2 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `9f9ddcc`) · **PR #29 dan #30 di-merge host 1 Des** · daftar tugas di `CLAUDE.md` habis: rencana usulan di bagian 0 paling atas, menunggu pilihan host
+Diperbarui 4 Des 2026 (WIB) · branch kerja `claude/admiring-noether-tbqvap` (dimulai ulang dari `main` `8212023`) · **PR #31 di-merge host 3 Des** · tugas aktif: debugging menyeluruh (permintaan host 4 Des), bagian 0 paling atas
 Konteks proyek dan aturan yang tidak boleh dilanggar: `docs/handoff/FABLE-5.2.md`. Keputusan desain: `docs/design/decisions.md`.
 
 ## 0. Tugas aktif: panggung 3D (permintaan host 12 Nov)
+
+### Permintaan host 4 Des: "time to debugging, lesgo!" — DIKERJAKAN
+
+**Kata host, kata demi kata:** "/anthropic-skills:systematic-debugging time to debugging, lesgo!" (lewat skill `debugging-and-error-recovery` + `systematic-debugging`).
+
+PR #31 di-merge host 3 Des 02.23 UTC (squash `8212023`); branch kerja dimulai ulang dari `main` `8212023`.
+
+Tafsir Claude (host tidak menyebut bug tertentu; sama seperti debugging 20 Nov): jalankan semua cek repo (lint, typecheck, unit, content, build, e2e) dan CI `main`; cek error produksi (Vercel, Supabase); telusuri situs di browser dengan data trip April dari home sampai credits film 2,5D dan 3D, Today, `/diorama/`, `/canting/` (desktop + HP) sambil menangkap error konsol, error halaman, dan permintaan gagal; usut tiap temuan sampai akar masalahnya dengan tes merah dulu, baru perbaikan. Fokus tambahan: perubahan sejak debugging 20 Nov (Lawu worker, maket dipanaskan, ngebatik, suara Clawd ElevenLabs, kantuk Clawd, gong judul, tiket 3D).
+
+**Checklist 4 Des:**
+- [ ] cek repo: lint, typecheck, unit, content:check, build
+- [ ] CI `main` dan error produksi (Vercel, Supabase)
+- [ ] e2e penuh
+- [ ] penelusuran browser (desktop + HP, data April) dengan tangkapan error
+- [ ] usut tiap temuan (akar masalah, tes merah, perbaikan)
+- [ ] penutupan: tes lengkap, pratinjau (HP ke chat, desktop ke ledger), PR, `CLAUDE.md`, HANDOFF
 
 ### MULAI DI SINI (sesudah PR #31 dibuka, 2 Des)
 
